@@ -41,9 +41,8 @@ jobs:
         uses: christopher-buss/bedrock/packages/actions/deploy@d25e5c4d00610df8fc2955e2153350076f1332eb # actions-v0.1.3
         with:
           api-key: ${{ secrets.BEDROCK_API_KEY }}
-          app-client-id: ${{ secrets.DEPLOY_APP_CLIENT_ID }}
-          app-private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
           branch: develop
+          commit-token: ${{ github.token }}
           environment: development
           # Required even with S3 state: christopher-buss/bedrock#1142
           gist-token: ${{ github.token }}

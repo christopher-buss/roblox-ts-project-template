@@ -123,8 +123,6 @@ Set these repository secrets:
 - `BEDROCK_API_KEY`: Roblox Open Cloud API key.
 - `BEDROCK_S3_ACCESS_KEY_ID` and `BEDROCK_S3_SECRET_ACCESS_KEY`: access to the
   S3 state bucket.
-- `DEPLOY_APP_CLIENT_ID` and `DEPLOY_APP_PRIVATE_KEY`: GitHub App that commits
-  the generated IDs to `develop`.
 
 Set these by hand in Creator Hub, because Open Cloud cannot change them: avatar
 type, avatar animation type, Studio access to API services, and allow copying.
