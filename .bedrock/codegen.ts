@@ -27,10 +27,8 @@ interface CommerceSpec {
 	readonly kind: CommerceKind;
 	readonly nameAlias: string;
 	readonly path: string;
-	readonly summary: string;
 }
 
-/** Lines of one generated table entry, and whether it used the placeholder. */
 interface Entry {
 	readonly lines: ReadonlyArray<string>;
 	readonly missing: boolean;
@@ -49,7 +47,6 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 		kind: "badge",
 		nameAlias: "BadgeName",
 		path: "badges.ts",
-		summary: "Badges from `bedrock.config.ts`.",
 	},
 	{
 		exportName: "GamePasses",
@@ -58,7 +55,6 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 		kind: "gamePass",
 		nameAlias: "GamePassName",
 		path: "gamepasses.ts",
-		summary: "Game passes from `bedrock.config.ts`.",
 	},
 	{
 		exportName: "Products",
@@ -67,7 +63,6 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 		kind: "developerProduct",
 		nameAlias: "ProductName",
 		path: "products.ts",
-		summary: "Developer products from `bedrock.config.ts`.",
 	},
 ];
 
@@ -79,13 +74,6 @@ function pascalCase(value: string): string {
 		.join("");
 }
 
-/**
- * Writes an integer with `_` separators in groups of three once it has five or
- * more digits, as `unicorn/numeric-separators-style` wants.
- *
- * @param value - The integer, or its decimal string.
- * @returns The numeric literal.
- */
 function numericLiteral(value: number | string): string {
 	const digits = String(value);
 	if (digits.length < 5) {
@@ -111,12 +99,6 @@ function isRetired(entry: unknown): boolean {
 	return typeof entry === "object" && entry !== null && "retired" in entry && entry.retired !== false;
 }
 
-/**
- * Gets the keys of a config collection in order, without retired entries.
- *
- * @param record - The collection.
- * @returns The keys.
- */
 function sortedKeys(record: Readonly<Record<string, unknown>> | undefined): ReadonlyArray<ResourceKey> {
 	return Object.entries(record ?? {})
 		.filter(([, entry]) => !isRetired(entry))
@@ -125,15 +107,6 @@ function sortedKeys(record: Readonly<Record<string, unknown>> | undefined): Read
 		.map(asResourceKey);
 }
 
-/**
- * Resolves every environment in the config, in name order. Config decides
- * which environments exist; state only adds the IDs and real display values,
- * so an environment that was never deployed still appears.
- *
- * @param config - The loaded config.
- * @param states - Last-known state of each environment.
- * @returns The environments.
- */
 function resolveEnvironments(config: Config, states: StatesByEnvironment): ReadonlyArray<Environment> {
 	const names = Object.keys(config.environments).sort();
 	const owners = new Map<string, string>();
@@ -167,12 +140,6 @@ function resolveEnvironments(config: Config, states: StatesByEnvironment): Reado
 		});
 }
 
-/**
- * Gets the environment a development build in an unpublished place uses.
- *
- * @param environments - The environments.
- * @returns The `development` environment.
- */
 function developmentEnvironment(environments: ReadonlyArray<Environment>): Environment {
 	const development = environments.find((environment) => environment.name === DEVELOPMENT_ENVIRONMENT);
 	if (development === undefined) {
@@ -202,7 +169,6 @@ function gameFile(environments: ReadonlyArray<Environment>): CodegenFile {
 		"",
 		'import { $NODE_ENV } from "rbxts-transform-env";',
 		"",
-		"/** Experience (universe) ID of each environment in `bedrock.config.ts`. */",
 		"export enum GameId {",
 		...environments.map(({ member, universeId }) => `\t${member} = ${numericLiteral(universeId)},`),
 		"}",
@@ -214,13 +180,6 @@ function gameFile(environments: ReadonlyArray<Environment>): CodegenFile {
 		"\t},",
 		"};",
 		"",
-		"/**",
-		" * Stands in for a value that an environment does not have yet, for example",
-		" * before its first deploy. Making it does not throw; reading a field of it",
-		" * does.",
-		" *",
-		" * @returns A placeholder that throws when read.",
-		" */",
 		"export function missingConfigValue(): never {",
 		"\treturn setmetatable({}, missingValueMetatable) as never;",
 		"}",
@@ -229,13 +188,6 @@ function gameFile(environments: ReadonlyArray<Environment>): CodegenFile {
 		"\treturn value in GameId;",
 		"}",
 		"",
-		"/**",
-		" * Gets the value for the game this server runs in. A development build in an",
-		` * unpublished place uses \`GameId.${development.member}\`.`,
-		" *",
-		" * @param gameIdToValueTable - The value of each game.",
-		" * @returns The value of the current game.",
-		" */",
 		"export function getConfigValueForGame<const T>(gameIdToValueTable: Record<GameId, T>): T {",
 		'\tif ($NODE_ENV === "development" && game.PlaceId === 0) {',
 		`\t\treturn gameIdToValueTable[GameId.${development.member}];`,
@@ -254,15 +206,6 @@ function gameImport(missing: boolean): string {
 	return `import { ${names} } from "${GAME_MODULE}";`;
 }
 
-/**
- * Joins the entries of every key into one table body.
- *
- * @param keys - The resource keys.
- * @param environments - The environments.
- * @param fields - The field lines of one key in one environment, or undefined
- *   when the environment has no value for the key.
- * @returns The table body lines and whether any value was missing.
- */
 function tableBody(
 	keys: ReadonlyArray<ResourceKey>,
 	{ environments, metadata }: { readonly environments: ReadonlyArray<Environment>; readonly metadata: string },
@@ -338,7 +281,6 @@ function placesFile(environments: ReadonlyArray<Environment>): CodegenFile {
 		"\treadonly placeId: string;",
 		"}",
 		"",
-		"/** Places from `bedrock.config.ts`. */",
 		"export const Places = {",
 		...body.lines,
 		"} as const;",
@@ -392,7 +334,6 @@ function commerceFile(config: Config, environments: ReadonlyArray<Environment>, 
 		const view = codegenViewOf(environment.state, resource);
 		const price = "price" in view ? realValue(view.price) : undefined;
 
-		// ESLint wants `name` first, then the other fields in alphabetical order.
 		return [
 			`name: ${JSON.stringify(realValue(view.name))},`,
 			...[
@@ -418,7 +359,6 @@ function commerceFile(config: Config, environments: ReadonlyArray<Environment>, 
 		].sort(),
 		"}",
 		"",
-		`/** ${spec.summary} */`,
 		`export const ${spec.exportName} = {`,
 		...body.lines,
 		"} as const;",
@@ -427,18 +367,6 @@ function commerceFile(config: Config, environments: ReadonlyArray<Environment>, 
 	]);
 }
 
-/**
- * Generates the roblox-ts modules under `codegen.output`: `game.ts` (the
- * environments, their game IDs and the lookup for the running game), and one
- * table per resource kind (`places.ts`, `badges.ts`, `gamepasses.ts`,
- * `products.ts`). The config decides which keys and environments exist. A
- * value an environment does not have yet becomes a placeholder that throws
- * when read.
- *
- * @param config - The loaded config.
- * @param states - Last-known state of each environment.
- * @returns The files, with paths relative to `codegen.output`.
- */
 export function generateFiles(config: Config, states: StatesByEnvironment): ReadonlyArray<CodegenFile> {
 	const environments = resolveEnvironments(config, states);
 	return [
@@ -448,12 +376,6 @@ export function generateFiles(config: Config, states: StatesByEnvironment): Read
 	];
 }
 
-/**
- * Makes the emitter `deploy()` calls after provision.
- *
- * @param config - The loaded config.
- * @returns The emitter.
- */
 export function createEmitter(config: Config): Emitter {
 	return ({ environments }) => generateFiles(config, environments);
 }

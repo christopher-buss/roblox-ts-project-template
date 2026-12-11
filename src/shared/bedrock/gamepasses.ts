@@ -10,7 +10,6 @@ export interface GamePassMetadata {
 	readonly price: number | undefined;
 }
 
-/** Game passes from `bedrock.config.ts`. */
 export const GamePasses = {
 	ExamplePass: getConfigValueForGame<GamePassMetadata>({
 		[GameId.Development]: missingConfigValue(),

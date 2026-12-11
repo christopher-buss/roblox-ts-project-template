@@ -1,6 +1,3 @@
-// `bedrock provision` runs this script in place of its own pipeline, so that
-// codegen uses the TypeScript emitter in ./codegen.ts. Provision publishes no
-// place, so it takes no build step and no spend flags.
 import { provision } from "@bedrock-rbx/core";
 
 import { createEmitter } from "./codegen.ts";

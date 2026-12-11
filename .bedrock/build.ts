@@ -1,5 +1,4 @@
-// `bedrock build`, `provision` and `publish` run this script. `bedrock deploy`
-// runs `.bedrock/deploy.ts`, which passes the same build step to `deploy()`.
+// `bedrock build` spawns this file; `bedrock deploy` uses deploy.ts instead.
 import { getEnvironment } from "@bedrock-rbx/core";
 
 import { build } from "./build-place.ts";

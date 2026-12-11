@@ -1,5 +1,3 @@
-// Shared runner for the `.bedrock/<command>.ts` overrides. The CLI spawns an
-// override in place of its own pipeline and passes its flags on in argv.
 import { getEnvironment, loadProjectAsync, serializeStateFile } from "@bedrock-rbx/core";
 import type { DeployedState, DeployError, LoadedProject, LiveCheckOptions, Result } from "@bedrock-rbx/core";
 
@@ -10,13 +8,11 @@ import { parseArgs } from "node:util";
 
 const EXIT_CODES = { SIGINT: 130, SIGTERM: 143 } as const;
 
-/** Flags the CLI passes on to an override. */
 export interface StageFlags extends LiveCheckOptions {
 	readonly allowSpend: boolean;
 	readonly confirmNoBadge: ReadonlyArray<string>;
 }
 
-/** What a stage gets to run with. */
 export interface StageInputs {
 	readonly environment: string;
 	readonly flags: StageFlags;
@@ -52,13 +48,6 @@ function parseFlags(): { readonly configFile: string | undefined; readonly flags
 	};
 }
 
-/**
- * Describes an error with every nested `cause` and `message`, so the reader
- * sees the reason and not only the kind.
- *
- * @param value - The error.
- * @returns The description.
- */
 function describe(value: unknown): string {
 	if (value instanceof Error) {
 		const cause = value.cause === undefined ? "" : `\n  caused by: ${describe(value.cause)}`;
@@ -74,13 +63,6 @@ function describe(value: unknown): string {
 	return String(value);
 }
 
-/**
- * Writes the State that a failed State write did not save, to the file the
- * CLI uses, so `bedrock state push` can save it later.
- *
- * @param environment - The environment.
- * @param err - The failed State write.
- */
 async function dumpUnsavedStateAsync(
 	environment: string,
 	err: Extract<DeployError, { kind: "stateWriteFailed" }>,
@@ -103,14 +85,6 @@ async function dumpUnsavedStateAsync(
 	process.stderr.write(`unsaved state written to ${file}; push it with: bedrock state push --env ${environment}\n`);
 }
 
-/**
- * Loads the project, runs one stage, and sets the exit code. Like the CLI, the
- * first SIGINT or SIGTERM starts an Interrupt, so the stage still writes
- * State; the second ends the grace period at once.
- *
- * @param command - The CLI command name, used in error messages.
- * @param run - Runs the stage.
- */
 export async function runStageAsync(
 	command: string,
 	run: (inputs: StageInputs) => Promise<Result<DeployedState, DeployError>>,

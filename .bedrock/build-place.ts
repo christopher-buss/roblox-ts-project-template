@@ -41,11 +41,6 @@ async function runAsync(environment: string, [command, ...parameters]: Command):
 	});
 }
 
-/**
- * Compiles the code and builds `place.rbxl`, the file every place in
- * `bedrock.config.ts` publishes. A deploy runs this after codegen writes
- * `src/shared/bedrock`, so the build includes the new IDs.
- */
 export const build: BuildStep = async ({ environment }) => {
 	const steps = STEPS_BY_ENVIRONMENT[environment];
 	if (steps === undefined) {

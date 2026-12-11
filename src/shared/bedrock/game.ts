@@ -2,7 +2,6 @@
 
 import { $NODE_ENV } from "rbxts-transform-env";
 
-/** Experience (universe) ID of each environment in `bedrock.config.ts`. */
 export enum GameId {
 	Development = 6_031_475_575,
 	Production = 6_110_424_408,
@@ -15,13 +14,6 @@ const missingValueMetatable: LuaMetatable<object> = {
 	},
 };
 
-/**
- * Stands in for a value that an environment does not have yet, for example
- * before its first deploy. Making it does not throw; reading a field of it
- * does.
- *
- * @returns A placeholder that throws when read.
- */
 export function missingConfigValue(): never {
 	return setmetatable({}, missingValueMetatable) as never;
 }
@@ -30,13 +22,6 @@ function isGameId(value: number): value is GameId {
 	return value in GameId;
 }
 
-/**
- * Gets the value for the game this server runs in. A development build in an
- * unpublished place uses `GameId.Development`.
- *
- * @param gameIdToValueTable - The value of each game.
- * @returns The value of the current game.
- */
 export function getConfigValueForGame<const T>(gameIdToValueTable: Record<GameId, T>): T {
 	if ($NODE_ENV === "development" && game.PlaceId === 0) {
 		return gameIdToValueTable[GameId.Development];

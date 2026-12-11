@@ -10,7 +10,6 @@ export interface ProductMetadata {
 	readonly productId: string;
 }
 
-/** Developer products from `bedrock.config.ts`. */
 export const Products = {
 	ExampleProduct: getConfigValueForGame<ProductMetadata>({
 		[GameId.Development]: missingConfigValue(),

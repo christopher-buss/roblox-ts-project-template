@@ -8,7 +8,6 @@ export interface PlaceMetadata {
 	readonly placeId: string;
 }
 
-/** Places from `bedrock.config.ts`. */
 export const Places = {
 	Start: getConfigValueForGame<PlaceMetadata>({
 		[GameId.Development]: {

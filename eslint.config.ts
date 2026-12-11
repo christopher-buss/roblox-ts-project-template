@@ -31,7 +31,6 @@ export default isentinel(
 	},
 	{
 		name: "project/bedrock-ignores",
-		// Node files for the bedrock CLI that the roblox-ts tsconfig cannot type.
 		ignores: [".bedrock/**", "bedrock.config.ts"],
 	},
 );

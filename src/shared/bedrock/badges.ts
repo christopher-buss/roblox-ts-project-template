@@ -9,7 +9,6 @@ export interface BadgeMetadata {
 	readonly name: string;
 }
 
-/** Badges from `bedrock.config.ts`. */
 export const Badges = {
 	WelcomeBadge: getConfigValueForGame<BadgeMetadata>({
 		[GameId.Development]: missingConfigValue(),

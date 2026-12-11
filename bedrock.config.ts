@@ -2,12 +2,8 @@ import { defineConfig } from "@bedrock-rbx/core/config";
 
 const EXAMPLE_ICON = { "en-us": "assets/marketing/example-icon.png" } as const;
 
-// TODO(migrate): the "0" place IDs are placeholders. Run `bedrock migrate --from
-// mantle` to fill in the real place IDs and import the Mantle state, or replace
-// them by hand with the IDs of the places in these experiences.
 export default defineConfig({
 	badges: {
-		// Codegen keys IDs by resource key alone, so keys must be unique across kinds.
 		"welcome-badge": {
 			movedFrom: "1-example",
 			name: "Welcome Example Badge",
