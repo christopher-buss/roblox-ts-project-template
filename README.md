@@ -111,26 +111,32 @@ merge a pull request into the `main` branch.
 
 ### Deploying
 
-[Bedrock](https://github.com/christopher-buss/bedrock) deploys the experience
-from `bedrock.config.ts`. A push to `develop` deploys `development`; a release
-merged into `main` deploys `production`.
+To deploy the project, I use
+[Bedrock](https://github.com/christopher-buss/bedrock), which reads the
+`bedrock.config.ts` file. This process is currently automated when you push to
+the `develop` branch (deploying `development`), and when you merge a release
+into the `main` branch (deploying `production`).
 
-Bedrock cannot create experiences or places. Create them first, then put their
-IDs in `bedrock.config.ts`.
+Bedrock is not able to create the experience or the places for you, so you will
+need to create these first, and then add their IDs to the `bedrock.config.ts`
+file.
 
-Set these repository secrets:
+You will also need to add the following secrets to your repository:
 
-- `BEDROCK_API_KEY`: Roblox Open Cloud API key.
-- `BEDROCK_S3_ACCESS_KEY_ID` and `BEDROCK_S3_SECRET_ACCESS_KEY`: access to the
-  S3 state bucket.
+- `BEDROCK_API_KEY`: your Roblox Open Cloud API key.
+- `BEDROCK_S3_ACCESS_KEY_ID` and `BEDROCK_S3_SECRET_ACCESS_KEY`: the access keys
+  for the S3 state bucket.
 
-Set these by hand in Creator Hub, because Open Cloud cannot change them: avatar
-type, avatar animation type, Studio access to API services, and allow copying.
+Some settings cannot be changed through Open Cloud, so you will need to set
+these manually in the Creator Hub: avatar type, avatar animation type, Studio
+access to API services, and allow copying.
 
-Bedrock writes the Roblox IDs of each environment to `src/shared/bedrock`. Do
-not edit these files. Until an environment has IDs, the game errors when it
-loads. Run `pnpm bedrock provision --env <env>` to create new passes, products
-and badges and write their IDs without a publish, then commit the result.
+Bedrock will write the Roblox IDs for each environment to `src/shared/bedrock`,
+and you should not edit these files. Until an environment has IDs, the game will
+error when it loads. To fix this, I would use the
+`pnpm bedrock provision --env <env>` command, which will create any new passes,
+products and badges and write their IDs without publishing the game. Then commit
+the result.
 
 ### Tip
 
