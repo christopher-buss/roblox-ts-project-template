@@ -44,8 +44,6 @@ jobs:
           branch: develop
           commit-token: ${{ github.token }}
           environment: development
-          # Required even with S3 state: christopher-buss/bedrock#1142
-          gist-token: ${{ github.token }}
           paths: src/shared/bedrock
       - name: Upload place
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

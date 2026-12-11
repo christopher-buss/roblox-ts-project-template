@@ -47,8 +47,6 @@ jobs:
           # No commit-token: a commit-back of main's codegen would overwrite
           # newer keys on develop.
           environment: production
-          # Required even with S3 state: christopher-buss/bedrock#1142
-          gist-token: ${{ github.token }}
           paths: src/shared/bedrock
       - name: Upload place
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
