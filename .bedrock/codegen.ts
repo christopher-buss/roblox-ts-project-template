@@ -28,6 +28,7 @@ interface CommerceSpec {
 	readonly kind: CommerceKind;
 	readonly nameAlias: string;
 	readonly path: string;
+	readonly suffixes: ReadonlyArray<string>;
 }
 
 interface Entry {
@@ -49,6 +50,7 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 		kind: "badge",
 		nameAlias: "BadgeName",
 		path: "badges.ts",
+		suffixes: ["badge"],
 	},
 	{
 		exportName: "GamePasses",
@@ -58,6 +60,7 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 		kind: "gamePass",
 		nameAlias: "GamePassName",
 		path: "gamepasses.ts",
+		suffixes: ["game-pass", "gamepass", "pass"],
 	},
 	{
 		exportName: "Products",
@@ -67,15 +70,31 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 		kind: "developerProduct",
 		nameAlias: "ProductName",
 		path: "products.ts",
+		suffixes: ["developer-product", "product"],
 	},
 ];
 
+function words(value: string): ReadonlyArray<string> {
+	return value.split(/[-_\s]+/).filter((part) => part.length > 0);
+}
+
 function pascalCase(value: string): string {
-	return value
-		.split(/[-_\s]+/)
-		.filter((part) => part.length > 0)
+	return words(value)
 		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
 		.join("");
+}
+
+function withoutSuffix(key: ResourceKey, suffixes: ReadonlyArray<string>): string {
+	const parts = words(key);
+	for (const suffix of suffixes) {
+		const tail = words(suffix);
+		const rest = parts.slice(0, -tail.length);
+		if (rest.length > 0 && parts.slice(-tail.length).join("-").toLowerCase() === tail.join("-")) {
+			return pascalCase(rest.join("-"));
+		}
+	}
+
+	return pascalCase(key);
 }
 
 function numericLiteral(value: number | string): string {
@@ -212,12 +231,20 @@ function gameImport(missing: boolean): string {
 
 function tableBody(
 	keys: ReadonlyArray<ResourceKey>,
-	{ environments, metadata }: { readonly environments: ReadonlyArray<Environment>; readonly metadata?: string },
+	{
+		environments,
+		metadata,
+		propertyName = pascalCase,
+	}: {
+		readonly environments: ReadonlyArray<Environment>;
+		readonly metadata?: string;
+		readonly propertyName?: (key: ResourceKey) => string;
+	},
 	fields: (environment: Environment, key: ResourceKey) => ReadonlyArray<string> | string | undefined,
 ): Entry {
 	const owners = new Map<string, ResourceKey>();
 	for (const key of keys) {
-		const name = pascalCase(key);
+		const name = propertyName(key);
 		if (!IDENTIFIER.test(name)) {
 			throw new Error(`key "${key}" gives "${name}", which is not a valid property name`);
 		}
@@ -232,7 +259,7 @@ function tableBody(
 
 	let missing = false;
 	const lines = keys.flatMap((key) => [
-		`\t${pascalCase(key)}: getConfigValueForGame${metadata === undefined ? "" : `<${metadata}>`}({`,
+		`\t${propertyName(key)}: getConfigValueForGame${metadata === undefined ? "" : `<${metadata}>`}({`,
 		...environments.flatMap((environment) => {
 			const values = fields(environment, key);
 			if (values === undefined) {
@@ -338,13 +365,14 @@ function findCommerce(
 function commerceFile(config: Config, environments: ReadonlyArray<Environment>, spec: CommerceSpec): CodegenFile {
 	const keys = configuredKeys(config, spec.kind);
 	const hasPrice = spec.kind !== "badge";
+	const propertyName = (key: ResourceKey): string => withoutSuffix(key, spec.suffixes);
 
-	const ids = tableBody(keys, { environments }, (environment, key) => {
+	const ids = tableBody(keys, { environments, propertyName }, (environment, key) => {
 		const found = findCommerce(environment, key, spec.kind);
 		return found === undefined ? undefined : JSON.stringify(commerceId(found.resource));
 	});
 
-	const metadata = tableBody(keys, { environments, metadata: spec.interfaceName }, (environment, key) => {
+	const metadata = tableBody(keys, { environments, metadata: spec.interfaceName, propertyName }, (environment, key) => {
 		const found = findCommerce(environment, key, spec.kind);
 		if (found === undefined) {
 			return undefined;
@@ -357,7 +385,7 @@ function commerceFile(config: Config, environments: ReadonlyArray<Environment>, 
 		return [
 			`name: ${JSON.stringify(realValue(view.name))},`,
 			...[
-				`${spec.idField}: ${spec.idTableName}.${pascalCase(key)},`,
+				`${spec.idField}: ${spec.idTableName}.${propertyName(key)},`,
 				`description: ${JSON.stringify(realValue(view.description) ?? "")},`,
 				`key: ${JSON.stringify(key)},`,
 				...(hasPrice ? [`price: ${price === undefined ? "undefined" : numericLiteral(price)},`] : []),

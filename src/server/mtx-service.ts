@@ -28,7 +28,7 @@ type ProductInfo = DeveloperProductInfo | GamePassProductInfo;
  *
  * ```
  * this.mtxService.gamePassStatusChanged.Connect((playerEntity, gamePassId, isActive) => {
- *     if (!gamePassId === GamePass.ExamplePass || !isActive) {
+ *     if (!gamePassId === GamePass.Example || !isActive) {
  *         return;
  *     }
  *

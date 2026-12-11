@@ -3,7 +3,7 @@
 import { GameId, getConfigValueForGame } from "shared/bedrock/game";
 
 export const Product = {
-	ExampleProduct: getConfigValueForGame({
+	Example: getConfigValueForGame({
 		[GameId.Development]: "1835296153",
 		[GameId.Production]: "1848292029",
 	}),
@@ -20,20 +20,20 @@ export interface ProductMetadata {
 }
 
 export const Products = {
-	ExampleProduct: getConfigValueForGame<ProductMetadata>({
+	Example: getConfigValueForGame<ProductMetadata>({
 		[GameId.Development]: {
 			name: "Example Product",
 			description: "This is an example product.",
 			key: "example-product",
 			price: 5,
-			productId: Product.ExampleProduct,
+			productId: Product.Example,
 		},
 		[GameId.Production]: {
 			name: "Example Product",
 			description: "This is an example product.",
 			key: "example-product",
 			price: 5,
-			productId: Product.ExampleProduct,
+			productId: Product.Example,
 		},
 	}),
 } as const;

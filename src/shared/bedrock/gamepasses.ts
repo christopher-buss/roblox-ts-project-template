@@ -3,7 +3,7 @@
 import { GameId, getConfigValueForGame } from "shared/bedrock/game";
 
 export const GamePass = {
-	ExamplePass: getConfigValueForGame({
+	Example: getConfigValueForGame({
 		[GameId.Development]: "838509486",
 		[GameId.Production]: "838516503",
 	}),
@@ -20,18 +20,18 @@ export interface GamePassMetadata {
 }
 
 export const GamePasses = {
-	ExamplePass: getConfigValueForGame<GamePassMetadata>({
+	Example: getConfigValueForGame<GamePassMetadata>({
 		[GameId.Development]: {
 			name: "Example Pass",
 			description: "This is an example pass.",
-			gamePassId: GamePass.ExamplePass,
+			gamePassId: GamePass.Example,
 			key: "example-pass",
 			price: 5,
 		},
 		[GameId.Production]: {
 			name: "Example Pass",
 			description: "This is an example pass.",
-			gamePassId: GamePass.ExamplePass,
+			gamePassId: GamePass.Example,
 			key: "example-pass",
 			price: 5,
 		},

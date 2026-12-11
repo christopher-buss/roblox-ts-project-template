@@ -17,10 +17,8 @@ export class PlayerBadgeService implements OnPlayerJoin {
 	public onPlayerJoin(playerEntity: PlayerEntity): void {
 		const { userId } = playerEntity;
 
-		this.awardBadge(playerEntity, Badge.WelcomeBadge).catch((err) => {
-			this.logger.Error(
-				`Failed to check if ${userId} has badge ${Badge.WelcomeBadge}: ${err}`,
-			);
+		this.awardBadge(playerEntity, Badge.Welcome).catch((err) => {
+			this.logger.Error(`Failed to check if ${userId} has badge ${Badge.Welcome}: ${err}`);
 		});
 
 		this.awardUnrewardedBadges(playerEntity).catch((err) => {
