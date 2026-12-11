@@ -119,6 +119,13 @@ generator in `.bedrock/codegen.ts` and the build step in
 `.bedrock/build-place.ts`, which compiles the code and builds `place.rbxl`.
 `bedrock build` runs the same build step through `.bedrock/build.ts`.
 
+`pnpm bedrock provision --env <env>` creates the passes, products and badges and
+writes `src/shared/bedrock`, but does not publish a place. Use it after the
+Mantle migration, and after you add a pass, product or badge, to put the real
+IDs in the generated files before the first deploy. Then commit the result.
+Provision marks the place as needing a rebuild, so the next deploy publishes the
+place again.
+
 Bedrock cannot create experiences or places. Create the experience first, then
 put its universe and place IDs in `bedrock.config.ts`.
 
