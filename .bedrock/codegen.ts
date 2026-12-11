@@ -23,6 +23,7 @@ interface Environment {
 interface CommerceSpec {
 	readonly exportName: string;
 	readonly idField: string;
+	readonly idTableName: string;
 	readonly interfaceName: string;
 	readonly kind: CommerceKind;
 	readonly nameAlias: string;
@@ -43,6 +44,7 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 	{
 		exportName: "Badges",
 		idField: "badgeId",
+		idTableName: "Badge",
 		interfaceName: "BadgeMetadata",
 		kind: "badge",
 		nameAlias: "BadgeName",
@@ -51,6 +53,7 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 	{
 		exportName: "GamePasses",
 		idField: "gamePassId",
+		idTableName: "GamePass",
 		interfaceName: "GamePassMetadata",
 		kind: "gamePass",
 		nameAlias: "GamePassName",
@@ -59,6 +62,7 @@ const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
 	{
 		exportName: "Products",
 		idField: "productId",
+		idTableName: "Product",
 		interfaceName: "ProductMetadata",
 		kind: "developerProduct",
 		nameAlias: "ProductName",
@@ -208,19 +212,19 @@ function gameImport(missing: boolean): string {
 
 function tableBody(
 	keys: ReadonlyArray<ResourceKey>,
-	{ environments, metadata }: { readonly environments: ReadonlyArray<Environment>; readonly metadata: string },
-	fields: (environment: Environment, key: ResourceKey) => ReadonlyArray<string> | undefined,
+	{ environments, metadata }: { readonly environments: ReadonlyArray<Environment>; readonly metadata?: string },
+	fields: (environment: Environment, key: ResourceKey) => ReadonlyArray<string> | string | undefined,
 ): Entry {
 	const owners = new Map<string, ResourceKey>();
 	for (const key of keys) {
 		const name = pascalCase(key);
 		if (!IDENTIFIER.test(name)) {
-			throw new Error(`key "${key}" gives "${name}", which is not a valid property name in ${metadata}`);
+			throw new Error(`key "${key}" gives "${name}", which is not a valid property name`);
 		}
 
 		const owner = owners.get(name);
 		if (owner !== undefined) {
-			throw new Error(`keys "${owner}" and "${key}" both give the property name "${name}" in ${metadata}`);
+			throw new Error(`keys "${owner}" and "${key}" both give the property name "${name}"`);
 		}
 
 		owners.set(name, key);
@@ -228,12 +232,16 @@ function tableBody(
 
 	let missing = false;
 	const lines = keys.flatMap((key) => [
-		`\t${pascalCase(key)}: getConfigValueForGame<${metadata}>({`,
+		`\t${pascalCase(key)}: getConfigValueForGame${metadata === undefined ? "" : `<${metadata}>`}({`,
 		...environments.flatMap((environment) => {
 			const values = fields(environment, key);
 			if (values === undefined) {
 				missing = true;
 				return [`\t\t[GameId.${environment.member}]: missingConfigValue(),`];
+			}
+
+			if (typeof values === "string") {
+				return [`\t\t[GameId.${environment.member}]: ${values},`];
 			}
 
 			return [`\t\t[GameId.${environment.member}]: {`, ...values.map((line) => `\t\t\t${line}`), "\t\t},"];
@@ -317,27 +325,39 @@ function configuredKeys(config: Config, kind: CommerceKind): ReadonlyArray<Resou
 	}
 }
 
+function findCommerce(
+	environment: Environment,
+	key: ResourceKey,
+	kind: CommerceKind,
+): { readonly resource: ResourceCurrentState<CommerceKind>; readonly state: BedrockState } | undefined {
+	const { state } = environment;
+	const resource = state === undefined ? undefined : findResource(state.resources, { key, kind });
+	return state === undefined || resource === undefined ? undefined : { resource, state };
+}
+
 function commerceFile(config: Config, environments: ReadonlyArray<Environment>, spec: CommerceSpec): CodegenFile {
 	const keys = configuredKeys(config, spec.kind);
 	const hasPrice = spec.kind !== "badge";
 
-	const body = tableBody(keys, { environments, metadata: spec.interfaceName }, (environment, key) => {
-		const resource =
-			environment.state === undefined
-				? undefined
-				: findResource(environment.state.resources, { key, kind: spec.kind });
-		if (environment.state === undefined || resource === undefined) {
+	const ids = tableBody(keys, { environments }, (environment, key) => {
+		const found = findCommerce(environment, key, spec.kind);
+		return found === undefined ? undefined : JSON.stringify(commerceId(found.resource));
+	});
+
+	const metadata = tableBody(keys, { environments, metadata: spec.interfaceName }, (environment, key) => {
+		const found = findCommerce(environment, key, spec.kind);
+		if (found === undefined) {
 			return undefined;
 		}
 
 		// Read real values so a redacted name or price never reaches the game.
-		const view = codegenViewOf(environment.state, resource);
+		const view = codegenViewOf(found.state, found.resource);
 		const price = "price" in view ? realValue(view.price) : undefined;
 
 		return [
 			`name: ${JSON.stringify(realValue(view.name))},`,
 			...[
-				`${spec.idField}: ${JSON.stringify(commerceId(resource))},`,
+				`${spec.idField}: ${spec.idTableName}.${pascalCase(key)},`,
 				`description: ${JSON.stringify(realValue(view.description) ?? "")},`,
 				`key: ${JSON.stringify(key)},`,
 				...(hasPrice ? [`price: ${price === undefined ? "undefined" : numericLiteral(price)},`] : []),
@@ -348,10 +368,16 @@ function commerceFile(config: Config, environments: ReadonlyArray<Environment>, 
 	return file(spec.path, [
 		HEADER,
 		"",
-		...(keys.length === 0 ? [] : [gameImport(body.missing), ""]),
+		...(keys.length === 0 ? [] : [gameImport(ids.missing || metadata.missing), ""]),
+		`export const ${spec.idTableName} = {`,
+		...ids.lines,
+		"} as const;",
+		"",
+		`export type ${spec.idTableName} = ValueOf<typeof ${spec.idTableName}>;`,
+		"",
 		`export interface ${spec.interfaceName} {`,
 		...[
-			`\treadonly ${spec.idField}: string;`,
+			`\treadonly ${spec.idField}: ${spec.idTableName};`,
 			"\treadonly description: string;",
 			"\treadonly key: string;",
 			"\treadonly name: string;",
@@ -360,7 +386,7 @@ function commerceFile(config: Config, environments: ReadonlyArray<Environment>, 
 		"}",
 		"",
 		`export const ${spec.exportName} = {`,
-		...body.lines,
+		...metadata.lines,
 		"} as const;",
 		"",
 		`export type ${spec.nameAlias} = keyof typeof ${spec.exportName};`,

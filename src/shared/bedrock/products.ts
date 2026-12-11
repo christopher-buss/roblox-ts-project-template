@@ -2,12 +2,21 @@
 
 import { GameId, getConfigValueForGame } from "shared/bedrock/game";
 
+export const Product = {
+	ExampleProduct: getConfigValueForGame({
+		[GameId.Development]: "1835296153",
+		[GameId.Production]: "1848292029",
+	}),
+} as const;
+
+export type Product = ValueOf<typeof Product>;
+
 export interface ProductMetadata {
 	readonly description: string;
 	readonly key: string;
 	readonly name: string;
 	readonly price: number | undefined;
-	readonly productId: string;
+	readonly productId: Product;
 }
 
 export const Products = {
@@ -17,14 +26,14 @@ export const Products = {
 			description: "This is an example product.",
 			key: "example-product",
 			price: 5,
-			productId: "1835296153",
+			productId: Product.ExampleProduct,
 		},
 		[GameId.Production]: {
 			name: "Example Product",
 			description: "This is an example product.",
 			key: "example-product",
 			price: 5,
-			productId: "1848292029",
+			productId: Product.ExampleProduct,
 		},
 	}),
 } as const;

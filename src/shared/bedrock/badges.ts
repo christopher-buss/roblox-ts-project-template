@@ -2,8 +2,17 @@
 
 import { GameId, getConfigValueForGame } from "shared/bedrock/game";
 
+export const Badge = {
+	WelcomeBadge: getConfigValueForGame({
+		[GameId.Development]: "3630460038655754",
+		[GameId.Production]: "1933841780815262",
+	}),
+} as const;
+
+export type Badge = ValueOf<typeof Badge>;
+
 export interface BadgeMetadata {
-	readonly badgeId: string;
+	readonly badgeId: Badge;
 	readonly description: string;
 	readonly key: string;
 	readonly name: string;
@@ -13,13 +22,13 @@ export const Badges = {
 	WelcomeBadge: getConfigValueForGame<BadgeMetadata>({
 		[GameId.Development]: {
 			name: "Welcome Example Badge",
-			badgeId: "3630460038655754",
+			badgeId: Badge.WelcomeBadge,
 			description: "This is an example badge.",
 			key: "welcome-badge",
 		},
 		[GameId.Production]: {
 			name: "Welcome Example Badge",
-			badgeId: "1933841780815262",
+			badgeId: Badge.WelcomeBadge,
 			description: "This is an example badge.",
 			key: "welcome-badge",
 		},

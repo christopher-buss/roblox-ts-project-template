@@ -2,9 +2,18 @@
 
 import { GameId, getConfigValueForGame } from "shared/bedrock/game";
 
+export const GamePass = {
+	ExamplePass: getConfigValueForGame({
+		[GameId.Development]: "838509486",
+		[GameId.Production]: "838516503",
+	}),
+} as const;
+
+export type GamePass = ValueOf<typeof GamePass>;
+
 export interface GamePassMetadata {
 	readonly description: string;
-	readonly gamePassId: string;
+	readonly gamePassId: GamePass;
 	readonly key: string;
 	readonly name: string;
 	readonly price: number | undefined;
@@ -15,14 +24,14 @@ export const GamePasses = {
 		[GameId.Development]: {
 			name: "Example Pass",
 			description: "This is an example pass.",
-			gamePassId: "838509486",
+			gamePassId: GamePass.ExamplePass,
 			key: "example-pass",
 			price: 5,
 		},
 		[GameId.Production]: {
 			name: "Example Pass",
 			description: "This is an example pass.",
-			gamePassId: "838516503",
+			gamePassId: GamePass.ExamplePass,
 			key: "example-pass",
 			price: 5,
 		},

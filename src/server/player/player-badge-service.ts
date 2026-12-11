@@ -3,9 +3,9 @@ import type { Logger } from "@rbxts/log";
 import { BadgeService } from "@rbxts/services";
 
 import { store } from "server/store";
+import { Badge } from "shared/bedrock/badges";
 import { selectPlayerAchievements } from "shared/store/persistent";
 import { parseAssetId } from "shared/util/asset-util";
-import { Badge } from "types/enum/badge";
 
 import type { PlayerEntity } from "./player-entity";
 import type { OnPlayerJoin } from "./player-service";
@@ -17,8 +17,10 @@ export class PlayerBadgeService implements OnPlayerJoin {
 	public onPlayerJoin(playerEntity: PlayerEntity): void {
 		const { userId } = playerEntity;
 
-		this.awardBadge(playerEntity, Badge.Welcome).catch((err) => {
-			this.logger.Error(`Failed to check if ${userId} has badge ${Badge.Welcome}: ${err}`);
+		this.awardBadge(playerEntity, Badge.WelcomeBadge).catch((err) => {
+			this.logger.Error(
+				`Failed to check if ${userId} has badge ${Badge.WelcomeBadge}: ${err}`,
+			);
 		});
 
 		this.awardUnrewardedBadges(playerEntity).catch((err) => {
