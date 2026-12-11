@@ -8,6 +8,7 @@ import Sift from "@rbxts/sift";
 
 import type { PlayerData } from "shared/store/persistent";
 import { selectPlayerData, selectPlayerMtx } from "shared/store/persistent";
+import { parseAssetId } from "shared/util/asset-util";
 import { noYield } from "shared/util/no-yield";
 import { GamePass, Product } from "types/enum/mtx";
 
@@ -111,7 +112,7 @@ export class MtxService implements OnInit, OnStart, OnPlayerJoin {
 						return;
 					}
 
-					this.grantGamePass(playerEntity, tonumber(gamePassId));
+					this.grantGamePass(playerEntity, parseAssetId(gamePassId));
 				})
 				.catch((err) => {
 					this.logger.Warn(`Error checking game pass ${gamePassId}: ${err}`);
@@ -211,7 +212,7 @@ export class MtxService implements OnInit, OnStart, OnPlayerJoin {
 			return true;
 		}
 
-		return MarketplaceService.UserOwnsGamePassAsync(player.UserId, tonumber(gamePassId));
+		return MarketplaceService.UserOwnsGamePassAsync(player.UserId, parseAssetId(gamePassId));
 	}
 
 	private grantProduct(

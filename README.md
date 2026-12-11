@@ -142,14 +142,17 @@ Open Cloud cannot change these settings. Set them by hand in Creator Hub:
 After each deploy, the generator writes the Roblox IDs of each environment to
 `src/shared/bedrock`. Do not edit these files:
 
-- `game.ts`: the `Environment` enum, the `GameId` of each environment, and
-  `getConfigValueForGame()`. Studio uses the `development` environment.
+- `game.ts`: the `GameId` enum (the universe ID of each environment) and
+  `getConfigValueForGame()`. A development build in an unpublished place uses
+  the `development` environment.
 - `places.ts`, `badges.ts`, `gamepasses.ts`, `products.ts`: one entry for each
   key in `bedrock.config.ts`, with the values of the environment the game runs
   in (for example `Products.ExampleProduct.productId`).
 
 Before the first deploy of an environment, its values are placeholders. Reading
-a field of a placeholder gives an error.
+a field of a placeholder gives an error. `src/types/enum/mtx.ts` and
+`src/types/enum/badge.ts` read these fields when they load, so the game does not
+start until the environment has had one deploy.
 
 ### Tip
 

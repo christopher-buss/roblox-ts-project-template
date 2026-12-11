@@ -112,23 +112,26 @@ if (!environment.success) {
 	});
 
 	const confirmNoBadge = flags["confirm-no-badge"];
-	const result = await deploy({
-		allowSpend: flags["allow-spend"] === true,
-		build,
-		config: loaded.data.config,
-		confirmNoBadge: Array.isArray(confirmNoBadge) ? confirmNoBadge.map(String) : [],
-		emit: createEmitter(loaded.data.config),
-		environment: environment.data,
-		failOnOutOfBandEdit: flags["fail-on-out-of-band-edit"] === true,
-		interruptGraceEnd: graceEnd.signal,
-		plugins: loaded.data.plugins,
-		signal: interrupt.signal,
-		...(flags.live === true ? { live: true } : {}),
-		...(flags["no-live"] === true ? { live: false } : {}),
-	});
-
-	for (const [name, listener] of listeners) {
-		process.off(name, listener);
+	let result: Awaited<ReturnType<typeof deploy>>;
+	try {
+		result = await deploy({
+			allowSpend: flags["allow-spend"] === true,
+			build,
+			config: loaded.data.config,
+			confirmNoBadge: Array.isArray(confirmNoBadge) ? confirmNoBadge.map(String) : [],
+			emit: createEmitter(loaded.data.config),
+			environment: environment.data,
+			failOnOutOfBandEdit: flags["fail-on-out-of-band-edit"] === true,
+			interruptGraceEnd: graceEnd.signal,
+			plugins: loaded.data.plugins,
+			signal: interrupt.signal,
+			...(flags.live === true ? { live: true } : {}),
+			...(flags["no-live"] === true ? { live: false } : {}),
+		});
+	} finally {
+		for (const [name, listener] of listeners) {
+			process.off(name, listener);
+		}
 	}
 
 	if (!result.success) {

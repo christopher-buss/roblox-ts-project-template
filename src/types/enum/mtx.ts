@@ -1,10 +1,12 @@
-import { GameId, getConfigValueForGame } from "shared/functions/game-config";
+import { GamePasses } from "shared/bedrock/gamepasses";
+import { Products } from "shared/bedrock/products";
 
+/**
+ * Game pass IDs as strings, the key type of the persisted game pass map. The
+ * IDs come from the tables that Bedrock generates.
+ */
 export const GamePass = {
-	Example: getConfigValueForGame({
-		[GameId.Development]: "6031475575",
-		[GameId.Production]: "6110424408",
-	}),
+	Example: GamePasses.ExamplePass.gamePassId,
 } as const;
 
 export type GamePass = ValueOf<typeof GamePass>;
@@ -13,11 +15,12 @@ export interface GamePassData {
 	active: boolean;
 }
 
+/**
+ * Developer product IDs as strings, the key type of the persisted product map.
+ * The IDs come from the tables that Bedrock generates.
+ */
 export const Product = {
-	Example: getConfigValueForGame({
-		[GameId.Development]: "6031475575",
-		[GameId.Production]: "6110424408",
-	}),
+	Example: Products.ExampleProduct.productId,
 } as const;
 
 export type Product = ValueOf<typeof Product>;
