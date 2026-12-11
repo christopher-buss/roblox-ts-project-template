@@ -112,22 +112,11 @@ merge a pull request into the `main` branch.
 ### Deploying
 
 [Bedrock](https://github.com/christopher-buss/bedrock) deploys the experience
-from `bedrock.config.ts`. A push to `develop` deploys the `development`
-environment; a release merged into `main` deploys `production`. `bedrock deploy`
-runs `.bedrock/deploy.ts`. This script gives Bedrock the TypeScript code
-generator in `.bedrock/codegen.ts` and the build step in
-`.bedrock/build-place.ts`, which compiles the code and builds `place.rbxl`.
-`bedrock build` runs the same build step through `.bedrock/build.ts`.
+from `bedrock.config.ts`. A push to `develop` deploys `development`; a release
+merged into `main` deploys `production`.
 
-`pnpm bedrock provision --env <env>` creates the passes, products and badges and
-writes `src/shared/bedrock`, but does not publish a place. Use it after the
-Mantle migration, and after you add a pass, product or badge, to put the real
-IDs in the generated files before the first deploy. Then commit the result.
-Provision marks the place as needing a rebuild, so the next deploy publishes the
-place again.
-
-Bedrock cannot create experiences or places. Create the experience first, then
-put its universe and place IDs in `bedrock.config.ts`.
+Bedrock cannot create experiences or places. Create them first, then put their
+IDs in `bedrock.config.ts`.
 
 Set these repository secrets:
 
@@ -135,31 +124,15 @@ Set these repository secrets:
 - `BEDROCK_S3_ACCESS_KEY_ID` and `BEDROCK_S3_SECRET_ACCESS_KEY`: access to the
   S3 state bucket.
 - `DEPLOY_APP_CLIENT_ID` and `DEPLOY_APP_PRIVATE_KEY`: GitHub App that commits
-  the regenerated IDs back to `develop` after a `development` deploy. A
-  `production` deploy does not commit. The next `development` deploy writes the
-  production IDs from the S3 state.
+  the generated IDs to `develop`.
 
-Open Cloud cannot change these settings. Set them by hand in Creator Hub:
+Set these by hand in Creator Hub, because Open Cloud cannot change them: avatar
+type, avatar animation type, Studio access to API services, and allow copying.
 
-- Avatar type
-- Avatar animation type
-- Studio access to API services
-- Allow copying (turn this off for your game)
-
-After each deploy, the generator writes the Roblox IDs of each environment to
-`src/shared/bedrock`. Do not edit these files:
-
-- `game.ts`: the `GameId` enum (the universe ID of each environment) and
-  `getConfigValueForGame()`. A development build in an unpublished place uses
-  the `development` environment.
-- `places.ts`, `badges.ts`, `gamepasses.ts`, `products.ts`: one entry for each
-  key in `bedrock.config.ts`, with the values of the environment the game runs
-  in (for example `Products.ExampleProduct.productId`).
-
-Before the first deploy of an environment, its values are placeholders. Reading
-a field of a placeholder gives an error. `src/types/enum/mtx.ts` and
-`src/types/enum/badge.ts` read these fields when they load, so the game does not
-start until the environment has had one deploy.
+Bedrock writes the Roblox IDs of each environment to `src/shared/bedrock`. Do
+not edit these files. Until an environment has IDs, the game errors when it
+loads. Run `pnpm bedrock provision --env <env>` to create new passes, products
+and badges and write their IDs without a publish, then commit the result.
 
 ### Tip
 
