@@ -60,6 +60,8 @@
 	},
 	"devDependencies": {
 		"@antfu/ni": "catalog:script",
+		"@bedrock-rbx/core": "catalog:deploy",
+		"@bedrock-rbx/state-s3": "catalog:deploy",
 		"@commitlint/cli": "catalog:script",
 		"@commitlint/config-conventional": "catalog:script",
 		"@commitlint/prompt-cli": "catalog:script",

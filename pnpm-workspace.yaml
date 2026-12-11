@@ -11,6 +11,9 @@ catalogs:
     rbxts-transform-env: 3.0.0
     rbxts-transformer-flamework: 1.3.2
     roblox-ts: 3.0.0
+  deploy:
+    "@bedrock-rbx/core": 0.5.3
+    "@bedrock-rbx/state-s3": 0.5.3
   lint:
     "@eslint/config-inspector": 1.3.0
     "@isentinel/eslint-config": 4.0.1
