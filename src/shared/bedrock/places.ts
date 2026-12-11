@@ -13,12 +13,12 @@ export const Places = {
 		[GameId.Development]: {
 			name: "[DEVELOPMENT] roblox-ts Project Template",
 			description: "A project template for Roblox TypeScript projects.",
-			placeId: "0",
+			placeId: "17613681043",
 		},
 		[GameId.Production]: {
 			name: "roblox-ts Project Template",
 			description: "A project template for Roblox TypeScript projects.",
-			placeId: "0",
+			placeId: "17834656300",
 		},
 	}),
 } as const;

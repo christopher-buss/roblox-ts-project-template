@@ -84,6 +84,7 @@ onlyBuiltDependencies:
 onlyBuiltDependenciesFile: node_modules/.pnpm-config/@pnpm/trusted-deps/allow.json
 
 patchedDependencies:
+  "@bedrock-rbx/ocale@0.5.3": patches/@bedrock-rbx__ocale@0.5.3.patch
   rbxts-transform-env: patches/rbxts-transform-env.patch
   roblox-ts: patches/roblox-ts.patch
 

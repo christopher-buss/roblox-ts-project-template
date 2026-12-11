@@ -181,6 +181,9 @@ catalogs:
       version: 5.5.3
 
 patchedDependencies:
+  '@bedrock-rbx/ocale@0.5.3':
+    hash: 9a951961810526672bf613408322b86c7731b95e81ef2ff7ad06daf9d2be1782
+    path: patches/@bedrock-rbx__ocale@0.5.3.patch
   rbxts-transform-env:
     hash: d5de0b34affbebaa240f20b1f794325c51fdac347eeb1cc6bb7a0a34eed624c2
     path: patches/rbxts-transform-env.patch
@@ -5302,7 +5305,7 @@ snapshots:
 
   '@bedrock-rbx/core@0.5.3':
     dependencies:
-      '@bedrock-rbx/ocale': 0.5.3
+      '@bedrock-rbx/ocale': 0.5.3(patch_hash=9a951961810526672bf613408322b86c7731b95e81ef2ff7ad06daf9d2be1782)
       '@clack/prompts': 1.9.0
       arktype: 2.2.10
       c12: 3.3.4
@@ -5312,7 +5315,7 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@bedrock-rbx/ocale@0.5.3': {}
+  '@bedrock-rbx/ocale@0.5.3(patch_hash=9a951961810526672bf613408322b86c7731b95e81ef2ff7ad06daf9d2be1782)': {}
 
   '@bedrock-rbx/state-s3@0.5.3(@bedrock-rbx/core@0.5.3)':
     dependencies:
