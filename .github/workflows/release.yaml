@@ -29,8 +29,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      # The deploy action pushes regenerated codegen with its own app token
-      # and clears these persisted credentials first.
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
       - uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
@@ -38,7 +36,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
 
-      # .bedrock/build.ts compiles and builds place.rbxl during the deploy.
+      # .bedrock/deploy.ts compiles and builds place.rbxl during the deploy.
       - env:
           BEDROCK_S3_ACCESS_KEY_ID: ${{ secrets.BEDROCK_S3_ACCESS_KEY_ID }}
           BEDROCK_S3_SECRET_ACCESS_KEY: ${{ secrets.BEDROCK_S3_SECRET_ACCESS_KEY }}
@@ -47,11 +45,9 @@ jobs:
         uses: christopher-buss/bedrock/packages/actions/deploy@d25e5c4d00610df8fc2955e2153350076f1332eb # actions-v0.1.3
         with:
           api-key: ${{ secrets.BEDROCK_API_KEY }}
-          app-client-id: ${{ secrets.DEPLOY_APP_CLIENT_ID }}
-          app-private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
-          # Release merges never flow from main back to develop, so the
-          # regenerated codegen is always committed to develop.
-          branch: develop
+          # No app credentials, so no commit-back: codegen from main's config would
+          # overwrite newer keys on develop. The next develop deploy regenerates
+          # the production IDs from S3 state.
           environment: production
           # Required by the action but only used by gist state; this repo uses S3.
           gist-token: ${{ github.token }}

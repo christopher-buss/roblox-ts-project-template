@@ -6,6 +6,6 @@ language: en
 words:
   - codegen
   - lifecycles
+  - metamethod
+  - metatable
   - rbxl
-ignorePaths:
-  - src/shared/bedrock/resources.*

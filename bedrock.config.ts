@@ -19,7 +19,6 @@ export default defineConfig({
 	codegen: {
 		enabled: true,
 		output: "src/shared/bedrock",
-		typeDeclarations: true,
 	},
 	environments: {
 		development: {

@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
 
-      # .bedrock/build.ts compiles and builds place.rbxl during the deploy.
+      # .bedrock/deploy.ts compiles and builds place.rbxl during the deploy.
       - env:
           BEDROCK_S3_ACCESS_KEY_ID: ${{ secrets.BEDROCK_S3_ACCESS_KEY_ID }}
           BEDROCK_S3_SECRET_ACCESS_KEY: ${{ secrets.BEDROCK_S3_SECRET_ACCESS_KEY }}

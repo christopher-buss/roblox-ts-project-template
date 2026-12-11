@@ -16,4 +16,7 @@ sourcemap.json
 
 .env
 
+# State that a failed bedrock deploy did not save
+/.bedrock/recovery/
+
 .vscode/mise-tools/
