@@ -20,13 +20,13 @@ export default defineConfig({
 		development: {
 			label: "development",
 			places: {
-				start: { placeId: "0" },
+				start: { placeId: "17613681043" },
 			},
 			universe: { universeId: "6031475575", visibility: "private" },
 		},
 		production: {
 			places: {
-				start: { placeId: "0" },
+				start: { placeId: "17834656300" },
 			},
 			universe: { universeId: "6110424408", visibility: "public" },
 		},
@@ -60,9 +60,10 @@ export default defineConfig({
 	},
 	state: {
 		backend: "s3",
-		bucket: "christopher-buss-mantle-states",
+		bucket: "christopher-buss-bedrock-states",
+		endpoint: "https://6ee9b928aba6ab11c0ba4b5d168a42fb.r2.cloudflarestorage.com",
 		prefix: "roblox-ts-example",
-		region: "eu-central-1",
+		region: "auto",
 	},
 	universe: {
 		consoleEnabled: true,
