@@ -66,6 +66,7 @@ catalogs:
     "@isentinel/tsconfig": 1.0.0
     "@rbxts/compiler-types": 3.0.0-types.0
     "@rbxts/types": 1.0.889
+    "@types/node": 26.6.12
     ts-plugin-sort-import-suggestions: 1.0.4
     typescript: 5.5.3
 

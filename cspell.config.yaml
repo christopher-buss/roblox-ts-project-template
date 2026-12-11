@@ -5,8 +5,11 @@ version: "0.2"
 language: en
 words:
   - codegen
+  - gamepass
   - gamepasses
   - lifecycles
   - metamethod
   - metatable
   - rbxl
+  - rbxtsc
+  - rojo

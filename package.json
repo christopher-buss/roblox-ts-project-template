@@ -71,6 +71,7 @@
 		"@isentinel/tsconfig": "catalog:types",
 		"@rbxts/compiler-types": "catalog:types",
 		"@rbxts/types": "catalog:types",
+		"@types/node": "catalog:types",
 		"eslint": "catalog:lint",
 		"eslint-plugin-pnpm": "catalog:lint",
 		"eslint-plugin-react-hooks": "catalog:lint",

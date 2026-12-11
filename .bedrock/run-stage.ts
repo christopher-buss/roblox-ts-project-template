@@ -1,16 +1,37 @@
 import { getEnvironment, loadProjectAsync, serializeStateFile } from "@bedrock-rbx/core";
-import type { DeployedState, DeployError, LoadedProject, LiveCheckOptions, Result } from "@bedrock-rbx/core";
+import type {
+	DeployedState,
+	DeployError,
+	LiveCheckOptions,
+	LoadedProject,
+	Result,
+} from "@bedrock-rbx/core";
 
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { parseArgs } from "node:util";
 
-const EXIT_CODES = { SIGINT: 130, SIGTERM: 143 } as const;
+const ExitCode = { SIGINT: 130, SIGTERM: 143 } as const;
+
+type Signal = keyof typeof ExitCode;
 
 export interface StageFlags extends LiveCheckOptions {
 	readonly allowSpend: boolean;
 	readonly confirmNoBadge: ReadonlyArray<string>;
+}
+
+interface Interrupts {
+	readonly dispose: () => void;
+	readonly graceEnd: AbortSignal;
+	readonly received: () => Signal | undefined;
+	readonly signal: AbortSignal;
+}
+
+interface Stage {
+	readonly environment: string;
+	readonly flags: StageFlags;
+	readonly project: LoadedProject;
 }
 
 export interface StageInputs {
@@ -56,7 +77,9 @@ function describe(value: unknown): string {
 
 	if (typeof value === "object" && value !== null) {
 		const { cause, ...rest } = value as { readonly cause?: unknown };
-		const own = JSON.stringify(rest, (_, field: unknown) => (typeof field === "bigint" ? String(field) : field));
+		const own = JSON.stringify(rest, (_, field: unknown) => {
+			return typeof field === "bigint" ? String(field) : field;
+		});
 		return cause === undefined ? own : `${own}\n  caused by: ${describe(cause)}`;
 	}
 
@@ -77,40 +100,20 @@ async function dumpUnsavedStateAsync(
 	try {
 		await mkdir(directory, { recursive: true });
 		await writeFile(file, serializeStateFile(err.unsavedState));
-	} catch (exception) {
-		process.stderr.write(`unsaved state dump failed (${file}): ${describe(exception)}\n`);
+	} catch (err_) {
+		process.stderr.write(`unsaved state dump failed (${file}): ${describe(err_)}\n`);
 		return;
 	}
 
-	process.stderr.write(`unsaved state written to ${file}; push it with: bedrock state push --env ${environment}\n`);
+	process.stderr.write(
+		`unsaved state written to ${file}; push it with: bedrock state push --env ${environment}\n`,
+	);
 }
 
-export async function runStageAsync(
-	command: string,
-	run: (inputs: StageInputs) => Promise<Result<DeployedState, DeployError>>,
-): Promise<void> {
-	function fail(message: string): void {
-		process.stderr.write(`bedrock ${command}: ${message}\n`);
-		process.exitCode = 1;
-	}
-
-	const { configFile, flags } = parseFlags();
-	const environment = getEnvironment();
-	const loaded = await loadProjectAsync(configFile === undefined ? {} : { configFile });
-
-	if (!environment.success) {
-		fail(`cannot resolve the environment: ${environment.err.kind}`);
-		return;
-	}
-
-	if (!loaded.success) {
-		fail(`cannot load bedrock.config.ts: ${describe(loaded.err)}`);
-		return;
-	}
-
+function listenForInterrupts(): Interrupts {
 	const interrupt = new AbortController();
 	const graceEnd = new AbortController();
-	let received: keyof typeof EXIT_CODES | undefined;
+	let received: Signal | undefined;
 	const listeners = (["SIGINT", "SIGTERM"] as const).map((name) => {
 		const listener = (): void => {
 			if (received === undefined) {
@@ -121,33 +124,82 @@ export async function runStageAsync(
 
 			graceEnd.abort();
 		};
+
 		process.on(name, listener);
 		return [name, listener] as const;
 	});
 
+	return {
+		dispose: () => {
+			for (const [name, listener] of listeners) {
+				process.off(name, listener);
+			}
+		},
+		graceEnd: graceEnd.signal,
+		received: () => received,
+		signal: interrupt.signal,
+	};
+}
+
+async function loadStageAsync(): Promise<Stage | string> {
+	const { configFile, flags } = parseFlags();
+	const environment = getEnvironment();
+	const loaded = await loadProjectAsync(configFile === undefined ? {} : { configFile });
+
+	if (!environment.success) {
+		return `cannot resolve the environment: ${environment.err.kind}`;
+	}
+
+	if (!loaded.success) {
+		return `cannot load bedrock.config.ts: ${describe(loaded.err)}`;
+	}
+
+	return { environment: environment.data, flags, project: loaded.data };
+}
+
+async function reportFailureAsync(
+	command: string,
+	environment: string,
+	err: DeployError,
+): Promise<void> {
+	process.stderr.write(
+		`bedrock ${command}: ${command} of "${environment}" failed: ${describe(err)}\n`,
+	);
+	process.exitCode = 1;
+	if (err.kind === "stateWriteFailed") {
+		await dumpUnsavedStateAsync(environment, err);
+	}
+}
+
+export async function runStageAsync(
+	command: string,
+	run: (inputs: StageInputs) => Promise<Result<DeployedState, DeployError>>,
+): Promise<void> {
+	const stage = await loadStageAsync();
+	if (typeof stage === "string") {
+		process.stderr.write(`bedrock ${command}: ${stage}\n`);
+		process.exitCode = 1;
+		return;
+	}
+
+	const interrupts = listenForInterrupts();
 	let result: Result<DeployedState, DeployError>;
 	try {
 		result = await run({
-			environment: environment.data,
-			flags,
-			interruptGraceEnd: graceEnd.signal,
-			project: loaded.data,
-			signal: interrupt.signal,
+			...stage,
+			interruptGraceEnd: interrupts.graceEnd,
+			signal: interrupts.signal,
 		});
 	} finally {
-		for (const [name, listener] of listeners) {
-			process.off(name, listener);
-		}
+		interrupts.dispose();
 	}
 
 	if (!result.success) {
-		fail(`${command} of "${environment.data}" failed: ${describe(result.err)}`);
-		if (result.err.kind === "stateWriteFailed") {
-			await dumpUnsavedStateAsync(environment.data, result.err);
-		}
+		await reportFailureAsync(command, stage.environment, result.err);
 	}
 
+	const received = interrupts.received();
 	if (received !== undefined) {
-		process.exitCode = EXIT_CODES[received];
+		process.exitCode = ExitCode[received];
 	}
 }

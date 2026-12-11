@@ -1,15 +1,16 @@
 import { defineConfig } from "@bedrock-rbx/core/config";
+import { bedrockS3Plugin } from "@bedrock-rbx/state-s3";
 
-const EXAMPLE_ICON = { "en-us": "assets/marketing/example-icon.png" } as const;
+const EXAMPLE_ICON = { "en-us": "assets/marketing/example-icon.png" };
 
 export default defineConfig({
 	badges: {
 		"welcome-badge": {
-			movedFrom: "1-example",
 			name: "Welcome Example Badge",
 			description: "This is an example badge.",
 			enabled: true,
 			icon: { "en-us": "assets/badges/example-badge.png" },
+			movedFrom: "1-example",
 		},
 	},
 	codegen: {
@@ -33,10 +34,10 @@ export default defineConfig({
 	},
 	passes: {
 		"example-pass": {
-			movedFrom: "1-example",
 			name: "Example Pass",
 			description: "This is an example pass.",
 			icon: EXAMPLE_ICON,
+			movedFrom: "1-example",
 			price: 5,
 		},
 	},
@@ -48,13 +49,13 @@ export default defineConfig({
 			serverSize: 700,
 		},
 	},
-	plugins: ["@bedrock-rbx/state-s3"],
+	plugins: [bedrockS3Plugin],
 	products: {
 		"example-product": {
-			movedFrom: "1-example",
 			name: "Example Product",
 			description: "This is an example product.",
 			icon: EXAMPLE_ICON,
+			movedFrom: "1-example",
 			price: 5,
 		},
 	},

@@ -24,8 +24,12 @@ async function runAsync(environment: string, [command, ...parameters]: Command):
 	return new Promise((resolve, reject) => {
 		const child = spawn(command, parameters, {
 			// The prod:build script sets NODE_ENV without exporting it.
-			env: environment === "production" ? { ...process.env, NODE_ENV: "production" } : process.env,
-			// pnpm is a .cmd shim on Windows, which spawn only resolves through a shell.
+			env:
+				environment === "production"
+					? { ...process.env, NODE_ENV: "production" }
+					: process.env,
+			// pnpm is a .cmd shim on Windows, which spawn only resolves through
+			// a shell.
 			shell: process.platform === "win32",
 			stdio: "inherit",
 		});
@@ -36,7 +40,11 @@ async function runAsync(environment: string, [command, ...parameters]: Command):
 				return;
 			}
 
-			reject(new Error(`${command} ${parameters.join(" ")} exited with code ${code ?? "signal"}`));
+			reject(
+				new Error(
+					`${command} ${parameters.join(" ")} exited with code ${code ?? "signal"}`,
+				),
+			);
 		});
 	});
 }
