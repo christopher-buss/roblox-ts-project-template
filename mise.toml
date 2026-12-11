@@ -2,9 +2,6 @@
 _.path = [ '{{config_root}}/node_modules/.bin' ]
 _.file = { path = ".env", redact = true }
 
-[hooks]
-postinstall = "npx corepack enable"
-
 [settings]
 experimental = true
 
@@ -14,4 +11,7 @@ experimental = true
 "github:lune-org/lune" = "0.10.5"
 "github:rojo-rbx/rojo" = "7.6.1"
 "github:seaofvoices/darklua" = "0.17.3"
-node = { version = "lts", postinstall = "corepack enable" }
+node = "lts"
+# Node 25+ ships without corepack, so mise installs pnpm. Keep in sync with
+# packageManager in package.json.
+pnpm = "10.33.0"
