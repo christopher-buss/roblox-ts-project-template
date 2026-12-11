@@ -1,6 +1,7 @@
 import { createProducer } from "@rbxts/reflex";
 
-import type { GamePass, Product } from "types/enum/mtx";
+import type { GamePass } from "shared/bedrock/gamepasses";
+import type { Product } from "shared/bedrock/products";
 
 import type { PlayerData, PlayerMtx } from "./default-data";
 

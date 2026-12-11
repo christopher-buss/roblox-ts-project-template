@@ -16,4 +16,6 @@ sourcemap.json
 
 .env
 
+/.bedrock/recovery/
+
 .vscode/mise-tools/

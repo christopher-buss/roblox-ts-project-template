@@ -1,0 +1,17 @@
+diff --git a/dist/assets.mjs b/dist/assets.mjs
+index 2e92908a3f3147398b2b409945f4e6a04ec2abf3..3762e9a9038ffa82efc451b6cae64654e0b3f891 100644
+--- a/dist/assets.mjs
++++ b/dist/assets.mjs
+@@ -195,10 +195,10 @@ function buildGetOperationRequest(parameters) {
+ function buildUpdateIconRequest(parameters) {
+ 	const icon = parameters.iconAssetId === void 0 ? "" : `assets/${parameters.iconAssetId}`;
+ 	const body = new FormData();
+-	body.append("request", new Blob([JSON.stringify({
++	body.append("request", JSON.stringify({
+ 		assetId: parameters.assetId,
+ 		icon
+-	})], { type: "application/json" }));
++	}));
+ 	return {
+ 		body,
+ 		method: "PATCH",

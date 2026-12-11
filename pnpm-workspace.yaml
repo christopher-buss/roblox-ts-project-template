@@ -11,6 +11,9 @@ catalogs:
     rbxts-transform-env: 3.0.0
     rbxts-transformer-flamework: 1.3.2
     roblox-ts: 3.0.0
+  deploy:
+    "@bedrock-rbx/core": 0.5.3
+    "@bedrock-rbx/state-s3": 0.5.3
   lint:
     "@eslint/config-inspector": 1.3.0
     "@isentinel/eslint-config": 4.0.1
@@ -63,6 +66,7 @@ catalogs:
     "@isentinel/tsconfig": 1.0.0
     "@rbxts/compiler-types": 3.0.0-types.0
     "@rbxts/types": 1.0.889
+    "@types/node": 26.6.12
     ts-plugin-sort-import-suggestions: 1.0.4
     typescript: 5.5.3
 
@@ -81,6 +85,7 @@ onlyBuiltDependencies:
 onlyBuiltDependenciesFile: node_modules/.pnpm-config/@pnpm/trusted-deps/allow.json
 
 patchedDependencies:
+  "@bedrock-rbx/ocale@0.5.3": patches/@bedrock-rbx__ocale@0.5.3.patch
   rbxts-transform-env: patches/rbxts-transform-env.patch
   roblox-ts: patches/roblox-ts.patch
 

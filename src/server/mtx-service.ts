@@ -6,10 +6,12 @@ import Signal from "@rbxts/rbx-better-signal";
 import { MarketplaceService, Players } from "@rbxts/services";
 import Sift from "@rbxts/sift";
 
+import { GamePass } from "shared/bedrock/gamepasses";
+import { Product } from "shared/bedrock/products";
 import type { PlayerData } from "shared/store/persistent";
 import { selectPlayerData, selectPlayerMtx } from "shared/store/persistent";
+import { parseAssetId } from "shared/util/asset-util";
 import { noYield } from "shared/util/no-yield";
-import { GamePass, Product } from "types/enum/mtx";
 
 import { events } from "./network";
 import type { PlayerEntity } from "./player/player-entity";
@@ -26,7 +28,7 @@ type ProductInfo = DeveloperProductInfo | GamePassProductInfo;
  *
  * ```
  * this.mtxService.gamePassStatusChanged.Connect((playerEntity, gamePassId, isActive) => {
- *     if (!gamePassId === GamePasses.Example || !isActive) {
+ *     if (!gamePassId === GamePass.Example || !isActive) {
  *         return;
  *     }
  *
@@ -111,7 +113,7 @@ export class MtxService implements OnInit, OnStart, OnPlayerJoin {
 						return;
 					}
 
-					this.grantGamePass(playerEntity, tonumber(gamePassId));
+					this.grantGamePass(playerEntity, parseAssetId(gamePassId));
 				})
 				.catch((err) => {
 					this.logger.Warn(`Error checking game pass ${gamePassId}: ${err}`);
@@ -211,7 +213,7 @@ export class MtxService implements OnInit, OnStart, OnPlayerJoin {
 			return true;
 		}
 
-		return MarketplaceService.UserOwnsGamePassAsync(player.UserId, tonumber(gamePassId));
+		return MarketplaceService.UserOwnsGamePassAsync(player.UserId, parseAssetId(gamePassId));
 	}
 
 	private grantProduct(

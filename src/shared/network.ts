@@ -1,7 +1,7 @@
 import { Networking } from "@flamework/networking";
 import type { BroadcastAction } from "@rbxts/reflex";
 
-import type { GamePass } from "types/enum/mtx";
+import type { GamePass } from "shared/bedrock/gamepasses";
 
 import type { SerializedSharedState } from "./store";
 
