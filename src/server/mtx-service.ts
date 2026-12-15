@@ -10,7 +10,6 @@ import { GamePass } from "shared/bedrock/gamepasses";
 import { Product } from "shared/bedrock/products";
 import type { PlayerData } from "shared/store/persistent";
 import { selectPlayerData, selectPlayerMtx } from "shared/store/persistent";
-import { parseAssetId } from "shared/util/asset-util";
 import { noYield } from "shared/util/no-yield";
 
 import { events } from "./network";
@@ -113,7 +112,7 @@ export class MtxService implements OnInit, OnStart, OnPlayerJoin {
 						return;
 					}
 
-					this.grantGamePass(playerEntity, parseAssetId(gamePassId));
+					this.grantGamePass(playerEntity, tonumber(gamePassId));
 				})
 				.catch((err) => {
 					this.logger.Warn(`Error checking game pass ${gamePassId}: ${err}`);
@@ -213,7 +212,7 @@ export class MtxService implements OnInit, OnStart, OnPlayerJoin {
 			return true;
 		}
 
-		return MarketplaceService.UserOwnsGamePassAsync(player.UserId, parseAssetId(gamePassId));
+		return MarketplaceService.UserOwnsGamePassAsync(player.UserId, tonumber(gamePassId));
 	}
 
 	private grantProduct(

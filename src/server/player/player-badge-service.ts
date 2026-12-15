@@ -5,7 +5,6 @@ import { BadgeService } from "@rbxts/services";
 import { store } from "server/store";
 import { Badge } from "shared/bedrock/badges";
 import { selectPlayerAchievements } from "shared/store/persistent";
-import { parseAssetId } from "shared/util/asset-util";
 
 import type { PlayerEntity } from "./player-entity";
 import type { OnPlayerJoin } from "./player-service";
@@ -56,13 +55,11 @@ export class PlayerBadgeService implements OnPlayerJoin {
 			return true;
 		}
 
-		return Promise.try(() =>
-			BadgeService.UserHasBadgeAsync(player.UserId, parseAssetId(badge)),
-		);
+		return Promise.try(() => BadgeService.UserHasBadgeAsync(player.UserId, tonumber(badge)));
 	}
 
 	public async getBadgeInfo(badge: Badge): Promise<BadgeInfo> {
-		return Promise.try(() => BadgeService.GetBadgeInfoAsync(parseAssetId(badge)));
+		return Promise.try(() => BadgeService.GetBadgeInfoAsync(tonumber(badge)));
 	}
 
 	private async giveBadge(playerEntity: PlayerEntity, badge: Badge): Promise<void> {
@@ -75,7 +72,7 @@ export class PlayerBadgeService implements OnPlayerJoin {
 		}
 
 		const [success, awarded] = pcall(() =>
-			BadgeService.AwardBadge(player.UserId, parseAssetId(badge)),
+			BadgeService.AwardBadge(player.UserId, tonumber(badge)),
 		);
 		if (!success) {
 			throw awarded;
