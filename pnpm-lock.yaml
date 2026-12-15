@@ -20,11 +20,11 @@ catalogs:
       version: 3.0.0
   deploy:
     '@bedrock-rbx/core':
-      specifier: 0.5.3
-      version: 0.5.3
+      specifier: 0.5.4
+      version: 0.5.4
     '@bedrock-rbx/state-s3':
-      specifier: 0.5.3
-      version: 0.5.3
+      specifier: 0.5.4
+      version: 0.5.4
   lint:
     '@eslint/config-inspector':
       specifier: 1.3.0
@@ -184,9 +184,6 @@ catalogs:
       version: 5.5.3
 
 patchedDependencies:
-  '@bedrock-rbx/ocale@0.5.3':
-    hash: 9a951961810526672bf613408322b86c7731b95e81ef2ff7ad06daf9d2be1782
-    path: patches/@bedrock-rbx__ocale@0.5.3.patch
   rbxts-transform-env:
     hash: d5de0b34affbebaa240f20b1f794325c51fdac347eeb1cc6bb7a0a34eed624c2
     path: patches/rbxts-transform-env.patch
@@ -282,10 +279,10 @@ importers:
         version: 27.0.1
       '@bedrock-rbx/core':
         specifier: catalog:deploy
-        version: 0.5.3
+        version: 0.5.4
       '@bedrock-rbx/state-s3':
         specifier: catalog:deploy
-        version: 0.5.3(@bedrock-rbx/core@0.5.3)
+        version: 0.5.4(@bedrock-rbx/core@0.5.4)
       '@commitlint/cli':
         specifier: catalog:script
         version: 20.1.0(@types/node@26.6.12)(typescript@5.5.3)
@@ -418,8 +415,8 @@ packages:
     resolution: {integrity: sha512-eh6FwSXyGOT9mA2M8XMnAmKXzYtFtqtjJ2d9mHm3lJe/6lKUphV2eYUCRDUm1uMPiuNJYGo++1E7zaJBbo3k9Q==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-node@3.972.99':
-    resolution: {integrity: sha512-AgS2qV8P9XmT4M44LfGcFtKbbt/yLgBydETKxPvqN9y7gMnKYv8GY+QfH7JsNvu6eQgDl600uAjvzC6K7ilkJQ==}
+  '@aws-sdk/credential-provider-node@3.972.102':
+    resolution: {integrity: sha512-3DjaZ556SIprdaZKxXgTZVjaBOZluAxdr8/IF4fq18U7bhsdKTYtKJ4hMDNljteX2LFOChcOvbU4BZSqWZYr1A==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/credential-provider-process@3.972.88':
@@ -529,20 +526,20 @@ packages:
     resolution: {integrity: sha512-qQ5m48eI/MFLQ5PxQj4PFaprjyCTLI37ElWMmNs0K8Lk3dVeOdNpB3ks8jc7yM5CDmVC73eMVk/trk3fgmrUpA==}
     engines: {node: '>=6.9.0'}
 
-  '@bedrock-rbx/core@0.5.3':
-    resolution: {integrity: sha512-VXZdHEbFM6P6hViuXLFo022xx/A1QFJl/e1gQkvB3ErdvCQ3YxCxYzbZzN7QVOBViu/mpkJPxWs++Sx+z/lkwQ==}
+  '@bedrock-rbx/core@0.5.4':
+    resolution: {integrity: sha512-APCRRKik4EkMAN+n20opIYpsnyboQ/ody6iP3LtF1/jglQCWKQEOzoBNTj6DDFGGzSHzEmnbaH3UiMHgv6/u4g==}
     engines: {bun: '>=1.3.0', node: '>=24.12.0'}
     hasBin: true
 
-  '@bedrock-rbx/ocale@0.5.3':
-    resolution: {integrity: sha512-CVzxtHocr1c3LxZ/EyFln7JmlqintzCC4KH72aaVFTCV3h1YGntCl4XF+WHJjVs97l6esX3LLYjUbJuDmlcWuA==}
+  '@bedrock-rbx/ocale@0.5.4':
+    resolution: {integrity: sha512-XD6w4FktywQ7no9wzE0yvrBky8pRRjzugIFp7ViqJleAsTIRlgEogptp2A6g79/00meGLy+NuCjEVQ4iKlE//A==}
     engines: {bun: '>=1.3.0', node: '>=24.12.0'}
 
-  '@bedrock-rbx/state-s3@0.5.3':
-    resolution: {integrity: sha512-Vn17msytXB9YGmzc5tiHc7wHvEIJjjMlva7sLJPhvWfqEOevnwde6L8uQ/6dOHmvPuvlKjZwE6VMPzNfWzOKzQ==}
+  '@bedrock-rbx/state-s3@0.5.4':
+    resolution: {integrity: sha512-Ccwr4ztsNj6hpHotzrsDrvpkZe+pXHyMV/11b2m7i+0W4AvAhbFqb5vu0HYCJsgkdE7fplXIU/bY5Obgojusqw==}
     engines: {bun: '>=1.3.0', node: '>=24.12.0'}
     peerDependencies:
-      '@bedrock-rbx/core': 0.5.3
+      '@bedrock-rbx/core': 0.5.4
 
   '@clack/core@0.5.0':
     resolution: {integrity: sha512-p3y0FIOwaYRUPRcMO7+dlmLh8PSRcrjuTndsiA0WAFbWES0mLZlrjVoBRZ9DzkPFJZG6KGkJmoEAY0ZcVWTkow==}
@@ -2415,9 +2412,6 @@ packages:
 
   confbox@0.1.8:
     resolution: {integrity: sha512-RMtmw0iFkeR4YV+fUOSucriAQNb9g8zFR52MWCtl+cCZOFRNL6zeB395vPzFhEjjn4fMxXudmELnl/KF/WrK6w==}
-
-  confbox@0.2.2:
-    resolution: {integrity: sha512-1NB+BKqhtNipMsov4xI/NnhCKp9XG9NamYp5PVm9klAT0fsrNPjaFICsCFhNhwZJKNh7zB/3q8qXz0E9oaMNtQ==}
 
   confbox@0.2.4:
     resolution: {integrity: sha512-ysOGlgTFbN2/Y6Cg3Iye8YKulHw+R2fNXHrgSmXISQdMnomY6eNDprVdW9R5xBguEqI954+S6709UyiO7B+6OQ==}
@@ -5056,14 +5050,14 @@ snapshots:
     dependencies:
       '@aws-sdk/checksums': 3.1002.9
       '@aws-sdk/core': 3.981.4
-      '@aws-sdk/credential-provider-node': 3.972.99
+      '@aws-sdk/credential-provider-node': 3.972.102
       '@aws-sdk/middleware-sdk-s3': 3.972.95
       '@aws-sdk/signature-v4-multi-region': 3.996.53
       '@aws-sdk/types': 3.975.2
-      '@smithy/core': 3.41.1
+      '@smithy/core': 3.42.0
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
-      '@smithy/types': 4.20.0
+      '@smithy/types': 4.21.0
       tslib: 2.8.1
 
   '@aws-sdk/core@3.981.4':
@@ -5120,7 +5114,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-node@3.972.99':
+  '@aws-sdk/credential-provider-node@3.972.102':
     dependencies:
       '@aws-sdk/credential-provider-env': 3.972.88
       '@aws-sdk/credential-provider-http': 3.972.91
@@ -5129,9 +5123,9 @@ snapshots:
       '@aws-sdk/credential-provider-sso': 3.973.32
       '@aws-sdk/credential-provider-web-identity': 3.972.94
       '@aws-sdk/types': 3.975.2
-      '@smithy/core': 3.41.1
+      '@smithy/core': 3.42.0
       '@smithy/credential-provider-imds': 4.6.0
-      '@smithy/types': 4.20.0
+      '@smithy/types': 4.21.0
       tslib: 2.8.1
 
   '@aws-sdk/credential-provider-process@3.972.88':
@@ -5309,9 +5303,9 @@ snapshots:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.28.5
 
-  '@bedrock-rbx/core@0.5.3':
+  '@bedrock-rbx/core@0.5.4':
     dependencies:
-      '@bedrock-rbx/ocale': 0.5.3(patch_hash=9a951961810526672bf613408322b86c7731b95e81ef2ff7ad06daf9d2be1782)
+      '@bedrock-rbx/ocale': 0.5.4
       '@clack/prompts': 1.9.0
       arktype: 2.2.10
       c12: 3.3.4
@@ -5321,13 +5315,13 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@bedrock-rbx/ocale@0.5.3(patch_hash=9a951961810526672bf613408322b86c7731b95e81ef2ff7ad06daf9d2be1782)': {}
+  '@bedrock-rbx/ocale@0.5.4': {}
 
-  '@bedrock-rbx/state-s3@0.5.3(@bedrock-rbx/core@0.5.3)':
+  '@bedrock-rbx/state-s3@0.5.4(@bedrock-rbx/core@0.5.4)':
     dependencies:
       '@aws-sdk/client-s3': 3.1169.0
-      '@aws-sdk/credential-provider-node': 3.972.99
-      '@bedrock-rbx/core': 0.5.3
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@bedrock-rbx/core': 0.5.4
       '@smithy/core': 3.41.1
       '@smithy/querystring-builder': 4.5.2
       '@smithy/types': 4.20.0
@@ -6487,7 +6481,7 @@ snapshots:
 
   '@smithy/core@3.41.1':
     dependencies:
-      '@smithy/types': 4.20.0
+      '@smithy/types': 4.21.0
       tslib: 2.8.1
 
   '@smithy/core@3.42.0':
@@ -6503,19 +6497,19 @@ snapshots:
 
   '@smithy/fetch-http-handler@5.8.1':
     dependencies:
-      '@smithy/core': 3.41.1
-      '@smithy/types': 4.20.0
+      '@smithy/core': 3.42.0
+      '@smithy/types': 4.21.0
       tslib: 2.8.1
 
   '@smithy/node-http-handler@4.14.2':
     dependencies:
-      '@smithy/core': 3.41.1
-      '@smithy/types': 4.20.0
+      '@smithy/core': 3.42.0
+      '@smithy/types': 4.21.0
       tslib: 2.8.1
 
   '@smithy/querystring-builder@4.5.2':
     dependencies:
-      '@smithy/core': 3.41.1
+      '@smithy/core': 3.42.0
       tslib: 2.8.1
 
   '@smithy/signature-v4@5.7.6':
@@ -7219,8 +7213,6 @@ snapshots:
   concat-map@0.0.1: {}
 
   confbox@0.1.8: {}
-
-  confbox@0.2.2: {}
 
   confbox@0.2.4: {}
 
@@ -9544,7 +9536,7 @@ snapshots:
 
   pkg-types@2.3.0:
     dependencies:
-      confbox: 0.2.2
+      confbox: 0.2.4
       exsolve: 1.0.7
       pathe: 2.0.3
 
