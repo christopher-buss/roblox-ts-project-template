@@ -1,7 +1,9 @@
 import { defineConfig } from "@bedrock-rbx/core/config";
 import { bedrockS3Plugin } from "@bedrock-rbx/state-s3";
 
-const EXAMPLE_ICON = { "en-us": "assets/marketing/example-icon.png" };
+const EXAMPLE_ICON = {
+	"en-us": "assets/marketing/example-icon.png",
+};
 
 export default defineConfig({
 	badges: {
@@ -9,7 +11,9 @@ export default defineConfig({
 			name: "Welcome Example Badge",
 			description: "This is an example badge.",
 			enabled: true,
-			icon: { "en-us": "assets/badges/example-badge.png" },
+			icon: {
+				"en-us": "assets/badges/example-badge.png",
+			},
 			movedFrom: "1-example",
 		},
 	},
@@ -21,15 +25,25 @@ export default defineConfig({
 		development: {
 			label: "development",
 			places: {
-				start: { placeId: "17613681043" },
+				start: {
+					placeId: "17613681043",
+				},
 			},
-			universe: { universeId: "6031475575", visibility: "private" },
+			universe: {
+				universeId: "6031475575",
+				visibility: "private",
+			},
 		},
 		production: {
 			places: {
-				start: { placeId: "17834656300" },
+				start: {
+					placeId: "17834656300",
+				},
 			},
-			universe: { universeId: "6110424408", visibility: "public" },
+			universe: {
+				universeId: "6110424408",
+				visibility: "public",
+			},
 		},
 	},
 	passes: {
