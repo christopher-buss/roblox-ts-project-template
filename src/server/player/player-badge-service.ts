@@ -3,8 +3,8 @@ import type { Logger } from "@rbxts/log";
 import { BadgeService } from "@rbxts/services";
 
 import { store } from "server/store";
+import { Badge } from "shared/bedrock/badges";
 import { selectPlayerAchievements } from "shared/store/persistent";
-import { Badge } from "types/enum/badge";
 
 import type { PlayerEntity } from "./player-entity";
 import type { OnPlayerJoin } from "./player-service";

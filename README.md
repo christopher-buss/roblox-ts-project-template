@@ -74,8 +74,8 @@ alphabetical order):
 #### Roblox Tools
 
 - [Asphalt](https://github.com/jackTabsCode/asphalt)
+- [Bedrock](https://github.com/christopher-buss/bedrock)
 - [Darklua](https://darklua.com/)
-- [Mantle](https://mantledeploy.vercel.app/)
 - [Mise](https://mise.jdx.dev/)
 - [Rojo](https://rojo.space/)
 - [rbxts-build](https://www.npmjs.com/package/rbxts-build)
@@ -108,6 +108,35 @@ darklua on the project (outputting the game project to the `dist` folder). This
 allows us to completely remove any development only code, such that it does not
 exist in the final game project. This process is currently automated when you
 merge a pull request into the `main` branch.
+
+### Deploying
+
+To deploy the project, I use
+[Bedrock](https://github.com/christopher-buss/bedrock), which reads the
+`bedrock.config.ts` file. This process is currently automated when you push to
+the `develop` branch (deploying `development`), and when you merge a release
+into the `main` branch (deploying `production`).
+
+Bedrock is not able to create the experience or the places for you, so you will
+need to create these first, and then add their IDs to the `bedrock.config.ts`
+file.
+
+You will also need to add the following secrets to your repository:
+
+- `BEDROCK_API_KEY`: your Roblox Open Cloud API key.
+- `BEDROCK_S3_ACCESS_KEY_ID` and `BEDROCK_S3_SECRET_ACCESS_KEY`: the access keys
+  for the S3 state bucket.
+
+Some settings cannot be changed through Open Cloud, so you will need to set
+these manually in the Creator Hub: avatar type, avatar animation type, Studio
+access to API services, and allow copying.
+
+Bedrock will write the Roblox IDs for each environment to `src/shared/bedrock`,
+and you should not edit these files. Until an environment has IDs, the game will
+error when it loads. To fix this, I would use the
+`pnpm bedrock provision --env <env>` command, which will create any new passes,
+products and badges and write their IDs without publishing the game. Then commit
+the result.
 
 ### Tip
 

@@ -5,9 +5,15 @@ interface ReplicatedStorage {
 	};
 	"TS": Folder & {
 		assets: ModuleScript;
+		bedrock: Folder & {
+			badges: ModuleScript;
+			game: ModuleScript;
+			gamepasses: ModuleScript;
+			places: ModuleScript;
+			products: ModuleScript;
+		};
 		constants: ModuleScript;
 		functions: Folder & {
-			"game-config": ModuleScript;
 			"setup-logger": ModuleScript;
 		};
 		modules: Folder & {

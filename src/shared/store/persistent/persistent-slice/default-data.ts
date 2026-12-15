@@ -1,5 +1,18 @@
-import type { Badge } from "types/enum/badge";
-import type { GamePass, GamePassData, Product, ProductData } from "types/enum/mtx";
+import type { Badge } from "shared/bedrock/badges";
+import type { GamePass } from "shared/bedrock/gamepasses";
+import type { Product } from "shared/bedrock/products";
+
+export interface GamePassData {
+	active: boolean;
+}
+
+export interface ProductData {
+	purchaseInfo: Array<{
+		purchasePrice: number;
+		purchaseTime: number;
+	}>;
+	timesPurchased: number;
+}
 
 export interface PlayerAchievements {
 	readonly badges: Map<Badge, boolean>;

@@ -1,6 +1,6 @@
 import { createProducer } from "@rbxts/reflex";
 
-import type { Badge } from "types/enum/badge";
+import type { Badge } from "shared/bedrock/badges";
 
 import type { PlayerAchievements, PlayerData } from "./default-data";
 
