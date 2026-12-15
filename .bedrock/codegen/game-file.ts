@@ -1,9 +1,10 @@
 import type { CodegenFile } from "@bedrock-rbx/core";
 
-import { developmentEnvironment } from "./environments.ts";
 import type { Environment } from "./environments.ts";
 import { numericLiteral } from "./names.ts";
 import { file, HEADER } from "./table.ts";
+
+const DEVELOPMENT_ENVIRONMENT = "development";
 
 const MISSING_VALUE_HELPERS = [
 	"const missingValueMetatable: LuaMetatable<object> = {",
@@ -23,7 +24,12 @@ const MISSING_VALUE_HELPERS = [
 ];
 
 export function gameFile(environments: ReadonlyArray<Environment>): CodegenFile {
-	const development = developmentEnvironment(environments);
+	const development = environments.find(({ name }) => name === DEVELOPMENT_ENVIRONMENT);
+	if (development === undefined) {
+		throw new Error(
+			`bedrock.config.ts has no "${DEVELOPMENT_ENVIRONMENT}" environment, which unpublished places use`,
+		);
+	}
 
 	return file("game.ts", [
 		HEADER,

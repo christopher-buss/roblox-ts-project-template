@@ -16,12 +16,8 @@ type CommerceKind = "badge" | "developerProduct" | "gamePass";
 
 interface CommerceSpec {
 	readonly exportName: string;
-	readonly idField: string;
 	readonly idTableName: string;
-	readonly interfaceName: string;
 	readonly kind: CommerceKind;
-	readonly nameAlias: string;
-	readonly path: string;
 	readonly suffixes: ReadonlyArray<string>;
 }
 
@@ -31,37 +27,28 @@ interface Found {
 }
 
 export const COMMERCE_SPECS: ReadonlyArray<CommerceSpec> = [
-	{
-		exportName: "Badges",
-		idField: "badgeId",
-		idTableName: "Badge",
-		interfaceName: "BadgeMetadata",
-		kind: "badge",
-		nameAlias: "BadgeName",
-		path: "badges.ts",
-		suffixes: ["badge"],
-	},
+	{ exportName: "Badges", idTableName: "Badge", kind: "badge", suffixes: ["badge"] },
 	{
 		exportName: "GamePasses",
-		idField: "gamePassId",
 		idTableName: "GamePass",
-		interfaceName: "GamePassMetadata",
 		kind: "gamePass",
-		nameAlias: "GamePassName",
-		path: "gamepasses.ts",
 		suffixes: ["game-pass", "gamepass", "pass"],
 	},
 	{
 		exportName: "Products",
-		idField: "productId",
 		idTableName: "Product",
-		interfaceName: "ProductMetadata",
 		kind: "developerProduct",
-		nameAlias: "ProductName",
-		path: "products.ts",
 		suffixes: ["developer-product", "product"],
 	},
 ];
+
+function idField({ idTableName }: CommerceSpec): string {
+	return `${idTableName.charAt(0).toLowerCase()}${idTableName.slice(1)}Id`;
+}
+
+function interfaceName({ idTableName }: CommerceSpec): string {
+	return `${idTableName}Metadata`;
+}
 
 function commerceId(resource: ResourceCurrentState<CommerceKind>): string {
 	switch (resource.kind) {
@@ -97,8 +84,16 @@ function findCommerce(
 	kind: CommerceKind,
 ): Found | undefined {
 	const { state } = environment;
-	const resource = state === undefined ? undefined : findResource(state.resources, { key, kind });
-	return state === undefined || resource === undefined ? undefined : { resource, state };
+	if (state === undefined) {
+		return undefined;
+	}
+
+	const resource = findResource(state.resources, { key, kind });
+	return resource === undefined ? undefined : { resource, state };
+}
+
+function priceLiteral(price: number | undefined): string {
+	return price === undefined ? "undefined" : numericLiteral(price);
 }
 
 function metadataFields(
@@ -108,26 +103,23 @@ function metadataFields(
 ): ReadonlyArray<string> {
 	// Read real values so a redacted name or price never reaches the game.
 	const view = codegenViewOf(state, resource);
-	const price = "price" in view ? realValue(view.price) : undefined;
 
 	return [
 		`name: ${JSON.stringify(realValue(view.name))},`,
 		...[
-			`${spec.idField}: ${spec.idTableName}.${withoutSuffix(key, spec.suffixes)},`,
+			`${idField(spec)}: ${spec.idTableName}.${withoutSuffix(key, spec.suffixes)},`,
 			`description: ${JSON.stringify(realValue(view.description))},`,
 			`key: ${JSON.stringify(key)},`,
-			...(spec.kind === "badge"
-				? []
-				: [`price: ${price === undefined ? "undefined" : numericLiteral(price)},`]),
+			...("price" in view ? [`price: ${priceLiteral(realValue(view.price))},`] : []),
 		].sort(),
 	];
 }
 
 function interfaceLines(spec: CommerceSpec): ReadonlyArray<string> {
 	return [
-		`export interface ${spec.interfaceName} {`,
+		`export interface ${interfaceName(spec)} {`,
 		...[
-			`\treadonly ${spec.idField}: ${spec.idTableName};`,
+			`\treadonly ${idField(spec)}: ${spec.idTableName};`,
 			"\treadonly description: string;",
 			"\treadonly key: string;",
 			"\treadonly name: string;",
@@ -160,7 +152,7 @@ function commerceTables(
 			return found === undefined ? undefined : metadataFields(spec, found, key);
 		},
 		keys,
-		metadata: spec.interfaceName,
+		metadata: interfaceName(spec),
 		propertyName,
 	});
 
@@ -175,7 +167,7 @@ export function commerceFile(
 	const keys = configuredKeys(config, spec.kind);
 	const { ids, metadata } = commerceTables(keys, environments, spec);
 
-	return file(spec.path, [
+	return file(`${spec.exportName.toLowerCase()}.ts`, [
 		HEADER,
 		"",
 		...(keys.length === 0 ? [] : [gameImport(ids.hasMissing || metadata.hasMissing), ""]),
@@ -191,6 +183,6 @@ export function commerceFile(
 		...metadata.lines,
 		"} as const;",
 		"",
-		`export type ${spec.nameAlias} = keyof typeof ${spec.exportName};`,
+		`export type ${spec.idTableName}Name = keyof typeof ${spec.exportName};`,
 	]);
 }

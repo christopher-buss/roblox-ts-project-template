@@ -16,7 +16,7 @@ const ExitCode = { SIGINT: 130, SIGTERM: 143 } as const;
 
 type Signal = keyof typeof ExitCode;
 
-export interface StageFlags extends LiveCheckOptions {
+interface StageFlags extends LiveCheckOptions {
 	readonly allowSpend: boolean;
 	readonly confirmNoBadge: ReadonlyArray<string>;
 }
@@ -34,7 +34,7 @@ interface Stage {
 	readonly project: LoadedProject;
 }
 
-export interface StageInputs {
+interface StageInputs {
 	readonly environment: string;
 	readonly flags: StageFlags;
 	readonly interruptGraceEnd: AbortSignal;
@@ -144,12 +144,11 @@ function listenForInterrupts(): Interrupts {
 async function loadStageAsync(): Promise<Stage | string> {
 	const { configFile, flags } = parseFlags();
 	const environment = getEnvironment();
-	const loaded = await loadProjectAsync(configFile === undefined ? {} : { configFile });
-
 	if (!environment.success) {
 		return `cannot resolve the environment: ${environment.err.kind}`;
 	}
 
+	const loaded = await loadProjectAsync(configFile === undefined ? {} : { configFile });
 	if (!loaded.success) {
 		return `cannot load bedrock.config.ts: ${describe(loaded.err)}`;
 	}

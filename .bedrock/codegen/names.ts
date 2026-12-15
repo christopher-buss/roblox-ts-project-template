@@ -45,15 +45,7 @@ export function numericLiteral(value: number | string): string {
 		return digits;
 	}
 
-	const groups: Array<string> = [];
-	let end = digits.length;
-	while (end > 3) {
-		groups.unshift(digits.slice(end - 3, end));
-		end -= 3;
-	}
-
-	groups.unshift(digits.slice(0, end));
-	return groups.join("_");
+	return BigInt(digits).toLocaleString("en-US").replaceAll(",", "_");
 }
 
 export function sortedKeys(

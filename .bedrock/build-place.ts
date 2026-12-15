@@ -3,7 +3,7 @@ import type { BuildStep } from "@bedrock-rbx/core";
 import { spawn } from "node:child_process";
 import process from "node:process";
 
-type Command = ReadonlyArray<string>;
+type Command = readonly [string, ...Array<string>];
 
 const STEPS_BY_ENVIRONMENT: Readonly<Record<string, ReadonlyArray<Command>>> = {
 	development: [
@@ -17,10 +17,6 @@ const STEPS_BY_ENVIRONMENT: Readonly<Record<string, ReadonlyArray<Command>>> = {
 };
 
 async function runAsync(environment: string, [command, ...parameters]: Command): Promise<void> {
-	if (command === undefined) {
-		return;
-	}
-
 	return new Promise((resolve, reject) => {
 		const child = spawn(command, parameters, {
 			// The prod:build script sets NODE_ENV without exporting it.

@@ -3,8 +3,6 @@ import type { BedrockState, Config, ResolvedConfig, StatesByEnvironment } from "
 
 import { assertUnique, isIdentifier, pascalCase } from "./names.ts";
 
-const DEVELOPMENT_ENVIRONMENT = "development";
-
 export interface Environment {
 	readonly member: string;
 	readonly name: string;
@@ -66,17 +64,4 @@ export function resolveEnvironments(
 	);
 
 	return environments;
-}
-
-export function developmentEnvironment(environments: ReadonlyArray<Environment>): Environment {
-	const development = environments.find(
-		(environment) => environment.name === DEVELOPMENT_ENVIRONMENT,
-	);
-	if (development === undefined) {
-		throw new Error(
-			`bedrock.config.ts has no "${DEVELOPMENT_ENVIRONMENT}" environment, which unpublished places use`,
-		);
-	}
-
-	return development;
 }

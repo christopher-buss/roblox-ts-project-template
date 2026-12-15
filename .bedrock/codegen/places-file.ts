@@ -1,9 +1,26 @@
 import { codegenViewOf, findResource, realValue } from "@bedrock-rbx/core";
-import type { CodegenFile, ResourceKey } from "@bedrock-rbx/core";
+import type {
+	CodegenFile,
+	CodegenView,
+	ResourceCurrentState,
+	ResourceKey,
+} from "@bedrock-rbx/core";
 
 import type { Environment } from "./environments.ts";
 import { sortedKeys } from "./names.ts";
 import { file, gameImport, HEADER, table } from "./table.ts";
+
+type PlaceView = CodegenView<ResourceCurrentState<"place">>;
+
+function placeView(environment: Environment, key: ResourceKey): PlaceView | undefined {
+	const { state } = environment;
+	if (state === undefined) {
+		return undefined;
+	}
+
+	const resource = findResource(state.resources, { key, kind: "place" });
+	return resource === undefined ? undefined : codegenViewOf(state, resource);
+}
 
 function placeFields(
 	environment: Environment,
@@ -14,11 +31,7 @@ function placeFields(
 		return;
 	}
 
-	const { state } = environment;
-	const resource =
-		state === undefined ? undefined : findResource(state.resources, { key, kind: "place" });
-	const view =
-		state === undefined || resource === undefined ? undefined : codegenViewOf(state, resource);
+	const view = placeView(environment, key);
 	const name =
 		(view === undefined ? undefined : realValue(view.displayName)) ?? place.displayName ?? "";
 	const description =
