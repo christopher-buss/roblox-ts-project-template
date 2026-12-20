@@ -91,7 +91,7 @@
 		"ts-plugin-sort-import-suggestions": "catalog:types",
 		"typescript": "catalog:types"
 	},
-	"packageManager": "pnpm@10.34.10+sha512.d3f54fd81d194586d220d5aeb3989e627aa3cd0ad8a26162bae2a4a6e0a4178d5e99056d8d33f63034b0633da942c7f59f843baba3716a9837a826c9aaa01e4a",
+	"packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
 	"rbxts-build": {
 		"syncLocation": "src/types/services.d.ts",
 		"names": {
